@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iAsk Admin — Management Panel</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.bunny.net/css?family=inter:300,400,500,600,700,800,900');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --primary:#4F46E5;--primary-light:#818CF8;--primary-dark:#3730A3;
+  --accent:#06B6D4;--success:#10B981;--warning:#F59E0B;--danger:#EF4444;
+  --purple:#A855F7;
+  --bg:#F1F5F9;--surface:#FFFFFF;--surface-2:#F8FAFC;
+  --text:#0F172A;--text-secondary:#64748B;--border:#E2E8F0;
+  --sidebar:#0F172A;--sidebar-hover:#1E293B;--sidebar-active:#4F46E5;
+  --radius:10px;--radius-lg:14px;
+  --shadow:0 1px 3px rgba(0,0,0,0.05),0 1px 2px rgba(0,0,0,0.03);
+  --shadow-lg:0 10px 25px rgba(0,0,0,0.08);
+}
+[data-theme="dark"]{
+  --bg:#0B1120;--surface:#151B2B;--surface-2:#1E2638;
+  --text:#F1F5F9;--text-secondary:#94A3B8;--border:#2A3346;
+  --sidebar:#070B14;--sidebar-hover:#151B2B;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;font-size:14px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px}
+
+/* ============ LOGIN ============ */
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4F46E5 0%,#06B6D4 100%);padding:20px;position:relative;overflow:hidden}
+.login-screen::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,rgba(255,255,255,0.15) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(6,182,212,0.2) 0%,transparent 50%)}
+.login-card{background:var(--surface);border-radius:20px;padding:40px;max-width:440px;width:100%;box-shadow:0 25px 60px rgba(0,0,0,0.3);position:relative;z-index:1}
+.login-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:24px}
+.login-logo-icon{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;font-style:italic}
+.login-logo-text{font-size:28px;font-weight:800}
+.login-badge{display:inline-block;background:rgba(79,70,229,0.1);color:var(--primary);padding:4px 12px;border-radius:50px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px}
+.login-title{font-size:22px;font-weight:800;text-align:center;margin-bottom:6px}
+.login-subtitle{text-align:center;color:var(--text-secondary);font-size:13px;margin-bottom:24px}
+.login-form{display:flex;flex-direction:column;gap:14px}
+.login-field{position:relative}
+.login-field label{display:block;font-weight:600;font-size:12px;margin-bottom:6px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px}
+.login-field input{width:100%;padding:12px 14px;padding-right:44px;border:2px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--text);transition:all 0.2s}
+.login-field input:focus{outline:none;border-color:var(--primary);background:var(--surface)}
+.login-field .toggle-pass{position:absolute;right:12px;top:36px;background:none;border:none;color:var(--text-secondary);cursor:pointer;padding:4px;font-size:16px}
+.login-field .toggle-pass:hover{color:var(--primary)}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;border-radius:10px;font-weight:700;font-size:15px;transition:all 0.2s;margin-top:8px}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(79,70,229,0.35)}
+.login-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+.login-error{background:rgba(239,68,68,0.1);color:var(--danger);padding:12px 14px;border-radius:8px;font-size:13px;font-weight:500;display:flex;align-items:flex-start;gap:8px;border:1px solid rgba(239,68,68,0.2)}
+.login-error-icon{font-size:18px;flex-shrink:0;line-height:1}
+.login-error-text{flex:1}
+.login-error-text strong{display:block;margin-bottom:2px}
+.login-success{background:rgba(16,185,129,0.1);color:var(--success);padding:10px 14px;border-radius:8px;font-size:13px;font-weight:500;border:1px solid rgba(16,185,129,0.2)}
+.login-hint{margin-top:20px;padding:14px;background:var(--surface-2);border-radius:10px;font-size:12px;color:var(--text-secondary);line-height:1.6;border:1px dashed var(--border)}
+.login-hint code{background:var(--primary);color:white;padding:2px 8px;border-radius:4px;font-family:monospace;font-weight:700;font-size:12px}
+.login-hint-title{font-weight:700;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:6px;font-size:13px}
+.login-demo-btn{width:100%;padding:10px;background:var(--surface-2);color:var(--text);border:1.5px solid var(--border);border-radius:10px;font-weight:600;font-size:13px;margin-top:10px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.login-demo-btn:hover{border-color:var(--primary);background:rgba(79,70,229,0.05);color:var(--primary)}
+.login-reset{margin-top:12px;text-align:center}
+.login-reset button{background:none;border:none;color:var(--text-secondary);font-size:12px;cursor:pointer;text-decoration:underline;font-family:inherit}
+.login-reset button:hover{color:var(--primary)}
+.login-status{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--surface-2);border-radius:8px;font-size:11px;color:var(--text-secondary);margin-bottom:12px}
+.login-status-dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
+.login-status-dot.custom{background:var(--warning)}
+
+/* ============ LAYOUT ============ */
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:260px;background:var(--sidebar);color:#CBD5E1;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;transition:transform 0.3s;z-index:100}
+.sidebar-header{padding:20px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px}
+.sidebar-logo-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;font-style:italic;flex-shrink:0}
+.sidebar-logo-text{font-size:20px;font-weight:800;color:white}
+.sidebar-logo-badge{font-size:10px;color:var(--primary-light);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto}
+.sidebar-section{margin-bottom:20px}
+.sidebar-section-title{font-size:10px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:1px;padding:0 12px;margin-bottom:8px}
+.sidebar-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;color:#94A3B8;font-weight:500;font-size:14px;transition:all 0.15s;cursor:pointer;margin-bottom:2px;position:relative}
+.sidebar-item:hover{background:var(--sidebar-hover);color:white}
+.sidebar-item.active{background:var(--sidebar-active);color:white}
+.sidebar-item-icon{width:20px;height:20px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px}
+.sidebar-item-badge{margin-left:auto;background:var(--danger);color:white;font-size:10px;font-weight:700;padding:2px 7px;border-radius:50px;min-width:20px;text-align:center}
+.sidebar-footer{padding:16px;border-top:1px solid rgba(255,255,255,0.08)}
+.sidebar-user{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;transition:background 0.15s}
+.sidebar-user:hover{background:var(--sidebar-hover)}
+.sidebar-user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.sidebar-user-info{flex:1;min-width:0}
+.sidebar-user-name{font-size:13px;font-weight:600;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user-role{font-size:11px;color:#64748B}
+
+.main-content{flex:1;margin-left:260px;min-width:0}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.topbar-title{font-size:18px;font-weight:700}
+.topbar-subtitle{font-size:12px;color:var(--text-secondary)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.topbar-btn{width:38px;height:38px;border-radius:10px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);transition:all 0.2s;position:relative}
+.topbar-btn:hover{background:var(--border);color:var(--text)}
+.topbar-btn .dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid var(--surface)}
+.mobile-menu-btn{display:none}
+
+.page{padding:28px;max-width:1400px;margin:0 auto}
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;gap:16px;flex-wrap:wrap}
+.page-title{font-size:24px;font-weight:800;margin-bottom:4px}
+.page-subtitle{color:var(--text-secondary);font-size:14px}
+.page-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:8px;font-weight:600;font-size:13px;transition:all 0.2s;border:none;cursor:pointer;font-family:inherit}
+.btn-primary{background:var(--primary);color:white}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.btn-success{background:var(--success);color:white}
+.btn-success:hover{background:#059669}
+.btn-danger{background:var(--danger);color:white}
+.btn-danger:hover{background:#DC2626}
+.btn-warning{background:var(--warning);color:white}
+.btn-warning:hover{background:#D97706}
+.btn-purple{background:var(--purple);color:white}
+.btn-purple:hover{background:#9333EA}
+.btn-ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--border)}
+.btn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--primary);color:white}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-icon{width:34px;height:34px;padding:0;justify-content:center}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;transition:all 0.2s;position:relative;overflow:hidden}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.stat-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.stat-card-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.stat-card-icon.blue{background:rgba(79,70,229,0.1);color:var(--primary)}
+.stat-card-icon.green{background:rgba(16,185,129,0.1);color:var(--success)}
+.stat-card-icon.amber{background:rgba(245,158,11,0.1);color:var(--warning)}
+.stat-card-icon.red{background:rgba(239,68,68,0.1);color:var(--danger)}
+.stat-card-icon.cyan{background:rgba(6,182,212,0.1);color:var(--accent)}
+.stat-card-icon.purple{background:rgba(168,85,247,0.1);color:var(--purple)}
+.stat-card-trend{font-size:11px;font-weight:700;padding:3px 8px;border-radius:50px}
+.stat-card-trend.up{background:rgba(16,185,129,0.1);color:var(--success)}
+.stat-card-value{font-size:26px;font-weight:800;margin-bottom:2px}
+.stat-card-label{font-size:12px;color:var(--text-secondary);font-weight:500}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:20px}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border);gap:12px;flex-wrap:wrap}
+.card-title{font-size:16px;font-weight:700}
+.card-subtitle{font-size:12px;color:var(--text-secondary);margin-top:2px}
+
+.grid-2{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+
+.table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.table{width:100%;border-collapse:collapse;min-width:700px}
+.table thead th{text-align:left;padding:12px 16px;font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.table tbody td{padding:14px 16px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.table tbody tr:last-child td{border-bottom:none}
+.table tbody tr:hover{background:var(--surface-2)}
+.table-user{display:flex;align-items:center;gap:10px}
+.table-user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.table-user-name{font-weight:600;font-size:13px}
+.table-user-email{font-size:11px;color:var(--text-secondary)}
+.table-actions{display:flex;gap:6px}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px}
+.badge-pending{background:rgba(245,158,11,0.12);color:var(--warning)}
+.badge-confirmed{background:rgba(16,185,129,0.12);color:var(--success)}
+.badge-completed{background:rgba(79,70,229,0.12);color:var(--primary)}
+.badge-cancelled{background:rgba(100,116,139,0.15);color:var(--text-secondary)}
+.badge-rejected{background:rgba(239,68,68,0.12);color:var(--danger)}
+.badge-active{background:rgba(16,185,129,0.12);color:var(--success)}
+.badge-inactive{background:rgba(100,116,139,0.15);color:var(--text-secondary)}
+.badge-expired{background:rgba(239,68,68,0.12);color:var(--danger)}
+.badge-uce{background:rgba(6,182,212,0.12);color:var(--accent)}
+.badge-uace{background:rgba(168,85,247,0.12);color:#A855F7}
+.badge-practical{background:rgba(79,70,229,0.12);color:var(--primary)}
+.badge-theory{background:rgba(245,158,11,0.12);color:var(--warning)}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.filter-input{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;min-width:160px}
+.filter-input:focus{outline:none;border-color:var(--primary)}
+.filter-select{padding:8px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:13px;cursor:pointer}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:2000;padding:20px;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border-radius:var(--radius-lg);max-width:560px;width:100%;max-height:90vh;overflow-y:auto;animation:slideUp 0.25s ease}
+.modal-lg{max-width:720px}
+.modal-xl{max-width:900px}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-size:18px;font-weight:700}
+.modal-close{width:32px;height:32px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:18px;transition:all 0.2s}
+.modal-close:hover{background:var(--border);color:var(--text)}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-group.full{grid-column:1/-1}
+.form-group label{font-weight:600;font-size:12px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.3px}
+.form-group input,.form-group select,.form-group textarea{padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);transition:all 0.2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,0.1)}
+.form-group textarea{resize:vertical;min-height:80px;font-family:inherit}
+.form-hint{font-size:11px;color:var(--text-secondary);margin-top:2px}
+
+.toast-container{position:fixed;top:20px;right:20px;z-index:3000;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:10px;padding:14px 18px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;min-width:280px;max-width:400px;animation:slideInRight 0.3s ease}
+.toast.success{border-left-color:var(--success)}
+.toast.error{border-left-color:var(--danger)}
+.toast.warning{border-left-color:var(--warning)}
+@keyframes slideInRight{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast-icon{font-size:20px;flex-shrink:0}
+.toast-msg{font-size:13px;font-weight:500;flex:1}
+
+.empty-state{text-align:center;padding:60px 20px}
+.empty-state-icon{font-size:64px;margin-bottom:16px;opacity:0.4}
+.empty-state h3{font-size:18px;font-weight:700;margin-bottom:8px}
+.empty-state p{color:var(--text-secondary);font-size:14px;margin-bottom:20px;max-width:400px;margin-left:auto;margin-right:auto}
+
+.activity-list{display:flex;flex-direction:column}
+.activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.activity-icon{width:36px;height:36px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px}
+.activity-content{flex:1;min-width:0}
+.activity-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.activity-subtitle{font-size:12px;color:var(--text-secondary)}
+.activity-time{font-size:11px;color:var(--text-secondary);margin-top:4px}
+
+.chart-container{position:relative;height:280px}
+
+.pending-card{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--warning);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.pending-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:12px;flex-wrap:wrap}
+.pending-card-info{flex:1;min-width:0}
+.pending-card-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.pending-card-meta{font-size:12px;color:var(--text-secondary);display:flex;gap:12px;flex-wrap:wrap}
+.pending-card-amount{background:rgba(245,158,11,0.1);color:var(--warning);padding:6px 12px;border-radius:8px;font-weight:700;font-size:14px;white-space:nowrap}
+.pending-card-details{background:var(--surface-2);padding:12px;border-radius:8px;margin-bottom:12px;font-size:13px}
+.pending-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.detail-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.detail-row:last-child{border-bottom:none}
+.detail-label{color:var(--text-secondary);font-weight:500}
+.detail-value{font-weight:600;text-align:right}
+
+.course-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:all 0.2s}
+.course-card:hover{border-color:var(--primary-light);box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.course-card-banner{height:120px;background:linear-gradient(135deg,var(--primary),var(--accent));position:relative;display:flex;align-items:center;justify-content:center;color:white;font-size:48px}
+.course-card-banner.uce{background:linear-gradient(135deg,#06B6D4,#0891B2)}
+.course-card-banner.uace{background:linear-gradient(135deg,#A855F7,#7C3AED)}
+.course-card-banner.practical{background:linear-gradient(135deg,#4F46E5,#3730A3)}
+.course-card-banner.theory{background:linear-gradient(135deg,#F59E0B,#D97706)}
+.course-card-body{padding:16px}
+.course-card-tags{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.course-card-title{font-size:15px;font-weight:700;margin-bottom:6px;line-height:1.3}
+.course-card-desc{font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.course-card-meta{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border);font-size:12px}
+.course-card-price{font-weight:800;color:var(--primary);font-size:16px}
+.course-card-price small{font-size:11px;color:var(--text-secondary);font-weight:500;text-decoration:line-through;margin-right:4px}
+.course-card-actions{display:flex;gap:4px;margin-top:12px}
+
+.discount-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;transition:all 0.2s;position:relative;overflow:hidden}
+.discount-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+.discount-card:hover{border-color:var(--primary-light);box-shadow:var(--shadow)}
+.discount-card.inactive{opacity:0.6}
+.discount-card.expired::before{background:var(--danger)}
+.discount-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.discount-code{font-family:monospace;font-size:18px;font-weight:800;color:var(--primary);background:var(--surface-2);padding:6px 12px;border-radius:6px;letter-spacing:1px}
+.discount-type-badge{padding:4px 10px;border-radius:50px;font-size:11px;font-weight:700}
+.discount-type-badge.percent{background:rgba(16,185,129,0.12);color:var(--success)}
+.discount-type-badge.fixed{background:rgba(79,70,229,0.12);color:var(--primary)}
+.discount-value{font-size:28px;font-weight:800;margin:8px 0}
+.discount-desc{font-size:13px;color:var(--text-secondary);margin-bottom:12px}
+.discount-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;padding-top:12px;border-top:1px solid var(--border)}
+.discount-meta-item{display:flex;flex-direction:column;gap:2px}
+.discount-meta-label{color:var(--text-secondary);font-size:10px;text-transform:uppercase;font-weight:600}
+.discount-meta-value{font-weight:600}
+.discount-actions{display:flex;gap:6px;margin-top:12px}
+
+.resource-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px;transition:all 0.2s}
+.resource-card:hover{border-color:var(--primary-light);box-shadow:var(--shadow)}
+.resource-card-header{display:flex;gap:14px;margin-bottom:12px}
+.resource-icon{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#EF4444,#DC2626);color:white;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;font-weight:800}
+.resource-info{flex:1;min-width:0}
+.resource-title{font-size:14px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resource-meta{font-size:11px;color:var(--text-secondary);display:flex;gap:10px;flex-wrap:wrap}
+.resource-desc{font-size:12px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.resource-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.resource-tag{padding:2px 8px;border-radius:50px;font-size:10px;font-weight:600;background:var(--surface-2);color:var(--text-secondary)}
+.resource-footer{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border);font-size:12px}
+.resource-stats{display:flex;gap:12px;color:var(--text-secondary)}
+.resource-actions{display:flex;gap:4px}
+.access-badge{padding:3px 8px;border-radius:50px;font-size:10px;font-weight:700;text-transform:uppercase}
+.access-badge.public{background:rgba(16,185,129,0.12);color:var(--success)}
+.access-badge.students{background:rgba(79,70,229,0.12);color:var(--primary)}
+.access-badge.paid{background:rgba(245,158,11,0.12);color:var(--warning)}
+.access-badge.course{background:rgba(168,85,247,0.12);color:var(--purple)}
+
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius-lg);padding:40px 20px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--surface-2)}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--primary);background:rgba(79,70,229,0.05)}
+.upload-zone-icon{font-size:48px;margin-bottom:12px;opacity:0.6}
+.upload-zone-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.upload-zone-subtitle{font-size:12px;color:var(--text-secondary);margin-bottom:8px}
+.upload-zone-hint{font-size:11px;color:var(--text-secondary)}
+.upload-progress{margin-top:16px}
+.progress-bar{height:6px;background:var(--border);border-radius:50px;overflow:hidden;margin-bottom:6px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width 0.3s}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto}
+.tab{padding:10px 16px;font-weight:600;font-size:13px;color:var(--text-secondary);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+.module-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.module-item{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px}
+.module-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.module-title-input{flex:1;font-weight:700;font-size:14px;background:transparent;border:none;color:var(--text);padding:4px 8px;border-radius:6px}
+.module-title-input:focus{background:var(--surface);outline:2px solid var(--primary)}
+.module-desc-input{width:100%;font-size:12px;background:transparent;border:none;color:var(--text-secondary);padding:4px 8px;border-radius:6px;resize:none;font-family:inherit}
+.module-desc-input:focus{background:var(--surface);outline:2px solid var(--primary);color:var(--text)}
+.module-number{width:28px;height:28px;border-radius:8px;background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;margin-right:10px;flex-shrink:0}
+
+.code-display{font-family:monospace;font-size:20px;font-weight:800;background:var(--surface-2);padding:12px 16px;border-radius:8px;letter-spacing:2px;text-align:center;color:var(--primary);border:2px dashed var(--primary)}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99}
+.sidebar-overlay.open{display:block}
+
+@media(max-width:1024px){.grid-2{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0}
+  .mobile-menu-btn{display:flex}
+  .page{padding:16px}
+  .topbar{padding:12px 16px}
+  .form-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr}.page-header{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Toast Container -->
+  <div class="toast-container">
+    <div v-for="t in toasts" :key="t.id" class="toast" :class="t.type">
+      <span class="toast-icon">{{ t.type==='success'?'✅':t.type==='error'?'❌':t.type==='warning'?'⚠️':'ℹ️' }}</span>
+      <span class="toast-msg">{{ t.msg }}</span>
+    </div>
+  </div>
+
+  <!-- ============ LOGIN SCREEN ============ -->
+  <div v-if="!isAuthenticated" class="login-screen">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">i</div>
+        <div class="login-logo-text">Ask</div>
+      </div>
+      <div style="text-align:center"><span class="login-badge">Admin Portal</span></div>
+      <h1 class="login-title">Welcome Back</h1>
+      <p class="login-subtitle">Sign in to manage your consultation platform</p>
+
+      <!-- Status indicator -->
+      <div class="login-status">
+        <span class="login-status-dot" :class="{custom:hasCustomCredentials}"></span>
+        <span>{{ hasCustomCredentials ? 'Custom credentials detected' : 'Using default credentials' }}</span>
+      </div>
+
+      <!-- Error Message -->
+      <div v-if="loginError" class="login-error" style="margin-bottom:14px">
+        <span class="login-error-icon">⚠️</span>
+        <div class="login-error-text">
+          <strong>{{ loginError.title }}</strong>
+          {{ loginError.message }}
+        </div>
+      </div>
+
+      <!-- Success Message -->
+      <div v-if="loginSuccess" class="login-success" style="margin-bottom:14px">
+        ✅ {{ loginSuccess }}
+      </div>
+
+      <form class="login-form" @submit.prevent="handleLogin">
+        <div class="login-field">
+          <label>Username</label>
+          <input type="text" v-model="loginForm.username" placeholder="Enter username" autocomplete="username" @input="clearLoginMessages">
+          <button type="button" class="toggle-pass" @click="loginForm.username='admin'" title="Use default username" style="font-size:12px">👤</button>
+        </div>
+        <div class="login-field">
+          <label>Password</label>
+          <input :type="showPassword ? 'text' : 'password'" v-model="loginForm.password" placeholder="Enter password" autocomplete="current-password" @input="clearLoginMessages">
+          <button type="button" class="toggle-pass" @click="showPassword=!showPassword" :title="showPassword?'Hide':'Show'">
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <button type="submit" class="login-btn" :disabled="loginLoading">
+          {{ loginLoading ? '⏳ Signing in...' : '🔐 Sign In to Dashboard' }}
+        </button>
+      </form>
+
+      <!-- Quick Demo Button -->
+      <button class="login-demo-btn" @click="fillDemoCredentials">
+        ⚡ Auto-fill Demo Credentials
+      </button>
+
+      <!-- Credentials Hint -->
+      <div class="login-hint">
+        <div class="login-hint-title">💡 Default Demo Credentials</div>
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin-top:6px">
+          <span style="font-weight:600;color:var(--text)">Username:</span>
+          <code>admin</code>
+          <span style="font-weight:600;color:var(--text)">Password:</span>
+          <code>iask2026</code>
+        </div>
+      </div>
+
+      <!-- Reset Options -->
+      <div class="login-reset">
+        <button v-if="hasCustomCredentials" @click="resetToDefaultCredentials">
+          🔑 Reset to default credentials
+        </button>
+        <button v-else @click="showTroubleshooting = !showTroubleshooting">
+          🛠️ Having trouble signing in?
+        </button>
+      </div>
+
+      <!-- Troubleshooting -->
+      <div v-if="showTroubleshooting" style="margin-top:12px;padding:12px;background:var(--surface-2);border-radius:8px;font-size:12px;color:var(--text-secondary);line-height:1.7">
+        <strong style="color:var(--text);display:block;margin-bottom:6px">🔧 Troubleshooting:</strong>
+        <div style="margin-left:8px">
+          <div>• Make sure you're typing <code style="background:var(--border);padding:1px 5px;border-radius:3px">admin</code> (lowercase)</div>
+          <div>• Password is <code style="background:var(--border);padding:1px 5px;border-radius:3px">iask2026</code> (all lowercase)</div>
+          <div>• Check Caps Lock is OFF</div>
+          <div>• Try clearing browser data if issues persist</div>
+          <button @click="clearAllBrowserData" style="margin-top:8px;padding:6px 12px;background:var(--danger);color:white;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit">
+            🗑️ Clear All Admin Data & Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN APP ============ -->
+  <div v-else class="app-layout">
+    <div class="sidebar-overlay" :class="{open:sidebarOpen}" @click="sidebarOpen=false"></div>
+
+    <aside class="sidebar" :class="{open:sidebarOpen}">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-icon">i</div>
+        <div><div class="sidebar-logo-text">iAsk</div><div class="sidebar-logo-badge">Admin Panel</div></div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Main</div>
+          <div class="sidebar-item" :class="{active:currentPage==='dashboard'}" @click="navigate('dashboard')">
+            <span class="sidebar-item-icon">📊</span><span>Dashboard</span>
+          </div>
+          <div class="sidebar-item" :class="{active:currentPage==='bookings'}" @click="navigate('bookings')">
+            <span class="sidebar-item-icon">📅</span><span>Bookings</span>
+            <span class="sidebar-item-badge" v-if="pendingCount>0">{{ pendingCount }}</span>
+          </div>
+          <div class="sidebar-item" :class="{active:currentPage==='payments'}" @click="navigate('payments')">
+            <span class="sidebar-item-icon">💳</span><span>Payments</span>
+          </div>
+          <div class="sidebar-item" :class="{active:currentPage==='students'}" @click="navigate('students')">
+            <span class="sidebar-item-icon">👥</span><span>Students</span>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Content</div>
+          <div class="sidebar-item" :class="{active:currentPage==='courses'}" @click="navigate('courses')">
+            <span class="sidebar-item-icon">🎓</span><span>Courses</span>
+            <span class="sidebar-item-badge" style="background:var(--primary)">{{ courses.length }}</span>
+          </div>
+          <div class="sidebar-item" :class="{active:currentPage==='services'}" @click="navigate('services')">
+            <span class="sidebar-item-icon">📚</span><span>Services</span>
+          </div>
+          <div class="sidebar-item" :class="{active:currentPage==='discounts'}" @click="navigate('discounts')">
+            <span class="sidebar-item-icon">🎟️</span><span>Discounts</span>
+            <span class="sidebar-item-badge" style="background:var(--success)" v-if="activeDiscountsCount>0">{{ activeDiscountsCount }}</span>
+          </div>
+          <div class="sidebar-item" :class="{active:currentPage==='resources'}" @click="navigate('resources')">
+            <span class="sidebar-item-icon">📄</span><span>Resources</span>
+            <span class="sidebar-item-badge" style="background:var(--purple)">{{ resources.length }}</span>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-section-title">Analytics</div>
+          <div class="sidebar-item" :class="{active:currentPage==='reports'}" @click="navigate('reports')">
+            <span class="sidebar-item-icon">📈</span><span>Reports</span>
+          </div>
+          <div class="sidebar-item" :class="{active:currentPage==='settings'}" @click="navigate('settings')">
+            <span class="sidebar-item-icon">⚙️</span><span>Settings</span>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar">{{ adminUser.name.charAt(0).toUpperCase() }}</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">{{ adminUser.name }}</div>
+            <div class="sidebar-user-role">Administrator</div>
+          </div>
+          <button class="topbar-btn" style="width:30px;height:30px" @click="logout" title="Sign out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="topbar-btn mobile-menu-btn" @click="sidebarOpen=!sidebarOpen">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="topbar-title">{{ pageTitle }}</div>
+            <div class="topbar-subtitle">{{ pageSubtitle }}</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn" @click="theme=theme==='light'?'dark':'light'" :title="theme==='light'?'Dark mode':'Light mode'">
+            <svg v-if="theme==='light'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+          </button>
+          <button class="topbar-btn" @click="navigate('payments')" title="Pending verifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <span class="dot" v-if="pendingCount>0"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ============ DASHBOARD ============ -->
+      <div v-if="currentPage==='dashboard'" class="page">
+        <div class="page-header">
+          <div><h1 class="page-title">Dashboard Overview</h1><p class="page-subtitle">Welcome back, {{ adminUser.name }}.</p></div>
+          <div class="page-actions">
+            <button class="btn btn-ghost" @click="exportAllData">📥 Export Data</button>
+            <button class="btn btn-primary" @click="navigate('bookings')">View All Bookings</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon blue">📅</div></div><div class="stat-card-value">{{ stats.totalBookings }}</div><div class="stat-card-label">Total Bookings</div></div>
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon amber">⏳</div></div><div class="stat-card-value">{{ stats.pendingBookings }}</div><div class="stat-card-label">Pending Verification</div></div>
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon green">💰</div></div><div class="stat-card-value">UGX {{ fmtPrice(stats.totalRevenue) }}</div><div class="stat-card-label">Total Revenue</div></div>
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon cyan">👥</div></div><div class="stat-card-value">{{ stats.totalStudents }}</div><div class="stat-card-label">Active Students</div></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon purple">🎓</div></div><div class="stat-card-value">{{ courses.length }}</div><div class="stat-card-label">Active Courses</div></div>
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon green">🎟️</div></div><div class="stat-card-value">{{ activeDiscountsCount }}</div><div class="stat-card-label">Active Discounts</div></div>
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon purple">📄</div></div><div class="stat-card-value">{{ resources.length }}</div><div class="stat-card-label">Resources Shared</div></div>
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon blue">⬇️</div></div><div class="stat-card-value">{{ totalDownloads }}</div><div class="stat-card-label">Total Downloads</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div><div class="card-title">Revenue Overview</div><div class="card-subtitle">Earnings trend</div></div>
+              <select class="filter-select" v-model="chartRange" @change="updateChart">
+                <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+              </select>
+            </div>
+            <div class="chart-container"><canvas id="revenueChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Recent Activity</div></div></div>
+            <div class="activity-list" v-if="recentActivity.length>0">
+              <div class="activity-item" v-for="a in recentActivity" :key="a.id">
+                <div class="activity-icon" :style="{background:a.bgColor,color:a.color}">{{ a.icon }}</div>
+                <div class="activity-content">
+                  <div class="activity-title">{{ a.title }}</div>
+                  <div class="activity-subtitle">{{ a.subtitle }}</div>
+                  <div class="activity-time">{{ timeAgo(a.date) }}</div>
+                </div>
+              </div>
+            </div>
+            <div v-else class="empty-state" style="padding:30px 10px">
+              <div class="empty-state-icon">📭</div><h3>No activity yet</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ BOOKINGS ============ -->
+      <div v-if="currentPage==='bookings'" class="page">
+        <div class="page-header">
+          <div><h1 class="page-title">Bookings Management</h1><p class="page-subtitle">View, approve, and manage all consultation bookings</p></div>
+          <div class="page-actions"><button class="btn btn-ghost" @click="exportBookings">📥 Export CSV</button></div>
+        </div>
+        <div class="card" style="padding:16px">
+          <div class="filters">
+            <input type="text" class="filter-input" placeholder="🔍 Search..." v-model="bookingSearch" style="min-width:240px">
+            <select class="filter-select" v-model="bookingFilter.status"><option value="">All Statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="rejected">Rejected</option></select>
+            <select class="filter-select" v-model="bookingFilter.level"><option value="">All Levels</option><option value="UCE">UCE</option><option value="UACE">UACE</option></select>
+            <button class="btn btn-ghost btn-sm" @click="resetBookingFilters">Clear</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary)">Showing <strong>{{ filteredBookings.length }}</strong> of <strong>{{ bookings.length }}</strong></div>
+        </div>
+        <div class="table-wrap" v-if="filteredBookings.length>0">
+          <table class="table">
+            <thead><tr><th>Ref</th><th>Student</th><th>Level</th><th>Type</th><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr v-for="b in filteredBookings" :key="b.id">
+                <td><span style="font-family:monospace;font-size:11px">#{{ b.bookingRef }}</span></td>
+                <td><div class="table-user"><div class="table-user-avatar">{{ (b.userName||'?').charAt(0).toUpperCase() }}</div><div><div class="table-user-name">{{ b.userName }}</div><div class="table-user-email">{{ b.userEmail }}</div></div></div></td>
+                <td><span class="badge" :class="'badge-'+b.level.toLowerCase()">{{ b.level }}</span></td>
+                <td><span class="badge" :class="'badge-'+b.type">{{ b.type }}</span></td>
+                <td><div style="font-weight:600;font-size:12px">{{ fmtDate(b.date) }}</div><div style="font-size:11px;color:var(--text-secondary)">{{ b.time }}</div></td>
+                <td style="font-weight:700;color:var(--primary)">UGX {{ fmtPrice(b.total) }}</td>
+                <td><span class="badge" :class="'badge-'+b.status"><span class="badge-dot"></span>{{ b.status }}</span></td>
+                <td><div class="table-actions">
+                  <button class="btn btn-ghost btn-icon btn-sm" @click="viewBooking(b)" title="View">👁</button>
+                  <button v-if="b.status==='pending'" class="btn btn-success btn-icon btn-sm" @click="approveBooking(b)" title="Approve">✓</button>
+                  <button v-if="b.status==='pending'" class="btn btn-danger btn-icon btn-sm" @click="rejectBooking(b)" title="Reject">✕</button>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else class="card"><div class="empty-state"><div class="empty-state-icon">📭</div><h3>No bookings found</h3></div></div>
+      </div>
+
+      <!-- ============ PAYMENTS ============ -->
+      <div v-if="currentPage==='payments'" class="page">
+        <div class="page-header">
+          <div><h1 class="page-title">Payment Verification</h1><p class="page-subtitle">Review and verify pending Mobile Money transactions</p></div>
+        </div>
+        <div class="tabs">
+          <div class="tab" :class="{active:paymentTab==='pending'}" @click="paymentTab='pending'">⏳ Pending <span v-if="pendingCount>0" style="background:var(--warning);color:white;padding:1px 7px;border-radius:50px;font-size:10px;margin-left:6px">{{ pendingCount }}</span></div>
+          <div class="tab" :class="{active:paymentTab==='verified'}" @click="paymentTab='verified'">✅ Verified</div>
+          <div class="tab" :class="{active:paymentTab==='all'}" @click="paymentTab='all'">📋 All</div>
+        </div>
+        <div v-if="paymentTab==='pending'">
+          <div v-if="pendingPayments.length>0">
+            <div class="pending-card" v-for="b in pendingPayments" :key="b.id">
+              <div class="pending-card-header">
+                <div class="pending-card-info">
+                  <div class="pending-card-title">{{ b.userName }} — {{ b.level }} {{ b.type }}</div>
+                  <div class="pending-card-meta">
+                    <span>📧 {{ b.userEmail }}</span><span>📱 {{ b.userPhone }}</span>
+                    <span>📅 {{ fmtDate(b.date) }} at {{ b.time }}</span>
+                  </div>
+                </div>
+                <div class="pending-card-amount">UGX {{ fmtPrice(b.total) }}</div>
+              </div>
+              <div class="pending-card-details">
+                <div><strong>Transaction ID:</strong> <code style="background:var(--border);padding:2px 8px;border-radius:4px;font-family:monospace">{{ b.transactionId }}</code></div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:4px"><strong>Items:</strong> {{ b.items.map(i=>i.title).join(', ') }}</div>
+              </div>
+              <div class="pending-card-actions">
+                <button class="btn btn-success btn-sm" @click="approveBooking(b)">✓ Verify & Approve</button>
+                <button class="btn btn-danger btn-sm" @click="rejectBooking(b)">✕ Reject</button>
+                <button class="btn btn-ghost btn-sm" @click="contactStudent(b)">💬 Contact</button>
+              </div>
+            </div>
+          </div>
+          <div v-else class="card"><div class="empty-state"><div class="empty-state-icon">✅</div><h3>All caught up!</h3></div></div>
+        </div>
+        <div v-if="paymentTab==='verified'" class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Date</th><th>Student</th><th>Trans. ID</th><th>Amount</th><th>Verified</th></tr></thead>
+            <tbody>
+              <tr v-for="b in verifiedPayments" :key="b.id">
+                <td>{{ fmtDate(b.date) }}</td>
+                <td><div class="table-user"><div class="table-user-avatar">{{ (b.userName||'?').charAt(0).toUpperCase() }}</div><div><div class="table-user-name">{{ b.userName }}</div></div></div></td>
+                <td><code style="font-family:monospace;font-size:11px">{{ b.transactionId }}</code></td>
+                <td style="font-weight:700;color:var(--success)">UGX {{ fmtPrice(b.total) }}</td>
+                <td style="font-size:12px;color:var(--text-secondary)">{{ b.verifiedAt ? timeAgo(b.verifiedAt) : '-' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-if="paymentTab==='all'" class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Date</th><th>Student</th><th>Ref</th><th>Trans. ID</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr v-for="b in bookings" :key="b.id">
+                <td>{{ fmtDate(b.createdAt) }}</td>
+                <td><div class="table-user"><div class="table-user-avatar">{{ (b.userName||'?').charAt(0).toUpperCase() }}</div><div><div class="table-user-name">{{ b.userName }}</div></div></div></td>
+                <td><code style="font-family:monospace;font-size:11px">#{{ b.bookingRef }}</code></td>
+                <td><code style="font-family:monospace;font-size:11px">{{ b.transactionId }}</code></td>
+                <td style="font-weight:700">UGX {{ fmtPrice(b.total) }}</td>
+                <td><span class="badge" :class="'badge-'+b.status"><span class="badge-dot"></span>{{ b.status }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ============ STUDENTS ============ -->
+      <div v-if="currentPage==='students'" class="page">
+        <div class="page-header">
+          <div><h1 class="page-title">Students Directory</h1><p class="page-subtitle">Manage all registered students</p></div>
+          <div class="page-actions"><button class="btn btn-ghost" @click="exportStudents">📥 Export</button></div>
+        </div>
+        <div class="card" style="padding:16px;margin-bottom:16px">
+          <input type="text" class="filter-input" placeholder="🔍 Search students..." v-model="studentSearch" style="min-width:300px">
+        </div>
+        <div class="table-wrap" v-if="filteredStudents.length>0">
+          <table class="table">
+            <thead><tr><th>Student</th><th>Phone</th><th>School</th><th>Bookings</th><th>Total Spent</th><th>Downloads</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr v-for="s in filteredStudents" :key="s.email">
+                <td><div class="table-user"><div class="table-user-avatar">{{ s.name.charAt(0).toUpperCase() }}</div><div><div class="table-user-name">{{ s.name }}</div><div class="table-user-email">{{ s.email }}</div></div></div></td>
+                <td style="font-size:12px">{{ s.phone }}</td>
+                <td style="font-size:12px">{{ s.school || '-' }}</td>
+                <td><strong>{{ s.bookingCount }}</strong></td>
+                <td style="font-weight:700;color:var(--primary)">UGX {{ fmtPrice(s.totalSpent) }}</td>
+                <td style="font-size:12px">{{ s.downloadsCount || 0 }}</td>
+                <td><div class="table-actions">
+                  <button class="btn btn-ghost btn-icon btn-sm" @click="viewStudent(s)">👁</button>
+                  <a :href="'https://wa.me/'+s.phone.replace(/\D/g,'')" target="_blank" class="btn btn-ghost btn-icon btn-sm">💬</a>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div v-else class="card"><div class="empty-state"><div class="empty-state-icon">👥</div><h3>No students yet</h3></div></div>
+      </div>
+
+      <!-- ============ COURSES ============ -->
+      <div v-if="currentPage==='courses'" class="page">
+        <div class="page-header">
+          <div><h1 class="page-title">Courses Management</h1><p class="page-subtitle">Create and manage consultation courses</p></div>
+          <div class="page-actions"><button class="btn btn-primary" @click="openCourseModal()">+ Create Course</button></div>
+        </div>
+        <div class="card" style="padding:16px;margin-bottom:16px">
+          <div class="filters">
+            <input type="text" class="filter-input" placeholder="🔍 Search courses..." v-model="courseSearch" style="min-width:240px">
+            <select class="filter-select" v-model="courseFilter.level"><option value="">All Levels</option><option value="UCE">UCE</option><option value="UACE">UACE</option></select>
+            <select class="filter-select" v-model="courseFilter.type"><option value="">All Types</option><option value="practical">Practical</option><option value="theory">Theory</option></select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px" v-if="filteredCourses.length>0">
+          <div class="course-card" v-for="c in filteredCourses" :key="c.id">
+            <div class="course-card-banner" :class="[c.level.toLowerCase(), c.type]">{{ c.type==='practical'?'💻':'📖' }}</div>
+            <div class="course-card-body">
+              <div class="course-card-tags">
+                <span class="badge" :class="'badge-'+c.level.toLowerCase()">{{ c.level }}</span>
+                <span class="badge" :class="'badge-'+c.type">{{ c.type }}</span>
+                <span class="badge" :class="c.active?'badge-active':'badge-inactive'">{{ c.active?'Active':'Inactive' }}</span>
+              </div>
+              <div class="course-card-title">{{ c.title }}</div>
+              <div class="course-card-desc">{{ c.description }}</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px">📚 {{ c.modules?.length || 0 }} modules</div>
+              <div class="course-card-meta">
+                <div class="course-card-price">UGX {{ fmtPrice(c.price) }}</div>
+                <div style="font-size:11px;color:var(--text-secondary)">{{ c.enrolledCount || 0 }} enrolled</div>
+              </div>
+              <div class="course-card-actions">
+                <button class="btn btn-ghost btn-sm" style="flex:1" @click="openCourseModal(c)">✏️ Edit</button>
+                <button class="btn btn-ghost btn-sm" @click="toggleCourseActive(c)">{{ c.active ? '⏸' : '▶️' }}</button>
+                <button class="btn btn-danger btn-sm" @click="deleteCourse(c)">🗑</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-else class="card"><div class="empty-state"><div class="empty-state-icon">🎓</div><h3>No courses yet</h3><button class="btn btn-primary" @click="openCourseModal()">+ Create Course</button></div></div>
+      </div>
+
+      <!-- ============ SERVICES ============ -->
+      <div v-if="currentPage==='services'" class="page">
+        <div class="page-header">
+          <div><h1 class="page-title">Individual Services</h1><p class="page-subtitle">Manage single-session consultation items</p></div>
+          <div class="page-actions"><button class="btn btn-primary" @click="openServiceModal()">+ Add Service</button></div>
+        </div>
+        <div class="tabs">
+          <div class="tab" :class="{active:serviceLevel==='UCE'}" @click="serviceLevel='UCE'">📘 UCE</div>
+          <div class="tab" :class="{active:serviceLevel==='UACE'}" @click="serviceLevel='UACE'">📕 UACE</div>
+        </div>
+        <div class="tabs" style="margin-top:-10px">
+          <div class="tab" :class="{active:serviceType==='practical'}" @click="serviceType='practical'">💻 Practical</div>
+          <div class="tab" :class="{active:serviceType==='theory'}" @click="serviceType='theory'">📖 Theory</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px">
+          <div class="course-card" v-for="item in currentServiceItems" :key="item.id">
+            <div class="course-card-body">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+                <span class="badge" style="background:linear-gradient(135deg,var(--primary),var(--accent));color:white">{{ item.label }}</span>
+                <div style="display:flex;gap:4px">
+                  <button class="btn btn-ghost btn-icon btn-sm" @click="openServiceModal(item)">✏️</button>
+                  <button class="btn btn-danger btn-icon btn-sm" @click="deleteService(item)">🗑</button>
+                </div>
+              </div>
+              <div class="course-card-title">{{ item.title }}</div>
+              <div class="course-card-desc">{{ item.desc }}</div>
+              <div class="course-card-meta">
+                <span style="font-size:12px;color:var(--text-secondary)">⏱ {{ item.duration }}</span>
+                <span style="font-weight:800;color:var(--primary);font-size:16px">UGX {{ fmtPrice(item.price) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ DISCOUNTS ============ -->
+      <div v-if="currentPage==='discounts'" class="page">
+        <div class="page-header">
+          <div><h1 class="page-title">Discounts & Promo Codes</h1><p class="page-subtitle">Create discount codes for students</p></div>
+          <div class="page-actions"><button class="btn btn-primary" @click="openDiscountModal()">+ Create Discount</button></div>
+        </div>
+        <div class="tabs">
+          <div class="tab" :class="{active:discountFilter==='all'}" @click="discountFilter='all'">All ({{ discounts.length }})</div>
+          <div class="tab" :class="{active:discountFilter==='active'}" @click="discountFilter='active'">Active</div>
+          <div class="tab" :class="{active:discountFilter==='expired'}" @click="discountFilter='expired'">Expired</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px" v-if="filteredDiscounts.length>0">
+          <div class="discount-card" v-for="d in filteredDiscounts" :key="d.id" :class="{inactive:!d.active, expired:isDiscountExpired(d)}">
+            <div class="discount-header">
+              <div class="discount-code">{{ d.code }}</div>
+              <span class="discount-type-badge" :class="d.type">{{ d.type === 'percent' ? '%' : 'UGX' }}</span>
+            </div>
+            <div class="discount-value">{{ d.type === 'percent' ? d.value + '% OFF' : 'UGX ' + fmtPrice(d.value) + ' OFF' }}</div>
+            <div class="discount-desc">{{ d.description }}</div>
+            <div class="discount-meta">
+              <div class="discount-meta-item"><span class="discount-meta-label">Uses</span><span class="discount-meta-value">{{ d.usedCount || 0 }} / {{ d.maxUses || '∞' }}</span></div>
+              <div class="discount-meta-item"><span class="discount-meta-label">Min. Amount</span><span class="discount-meta-value">UGX {{ fmtPrice(d.minAmount || 0) }}</span></div>
+              <div class="discount-meta-item"><span class="discount-meta-label">Expires</span><span class="discount-meta-value">{{ d.expiresAt ? fmtDate(d.expiresAt) : 'Never' }}</span></div>
+              <div class="discount-meta-item"><span class="discount-meta-label">Status</span><span class="badge" :class="getDiscountStatusBadge(d)">{{ getDiscountStatus(d) }}</span></div>
+            </div>
+            <div class="discount-actions">
+              <button class="btn btn-ghost btn-sm" style="flex:1" @click="openDiscountModal(d)">✏️ Edit</button>
+              <button class="btn btn-ghost btn-sm" @click="copyDiscountCode(d.code)">📋</button>
+              <button class="btn btn-ghost btn-sm" @click="toggleDiscountActive(d)">{{ d.active ? '⏸' : '▶️' }}</button>
+              <button class="btn btn-danger btn-sm" @click="deleteDiscount(d)">🗑</button>
+            </div>
+          </div>
+        </div>
+        <div v-else class="card"><div class="empty-state"><div class="empty-state-icon">🎟️</div><h3>No discounts yet</h3><button class="btn btn-primary" @click="openDiscountModal()">+ Create Discount</button></div></div>
+      </div>
+
+      <!-- ============ RESOURCES ============ -->
+      <div v-if="currentPage==='resources'" class="page">
+        <div class="page-header">
+          <div><h1 class="page-title">PDF Resources</h1><p class="page-subtitle">Upload and manage study materials</p></div>
+          <div class="page-actions"><button class="btn btn-primary" @click="openResourceModal()">+ Upload Resource</button></div>
+        </div>
+        <div class="card" style="padding:16px;margin-bottom:16px">
+          <div class="filters">
+            <input type="text" class="filter-input" placeholder="🔍 Search..." v-model="resourceSearch" style="min-width:240px">
+            <select class="filter-select" v-model="resourceFilter.access"><option value="">All Access</option><option value="public">🌐 Public</option><option value="students">👥 Students</option><option value="paid">💰 Paid</option><option value="course">🎓 Course</option></select>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary)">Storage: <strong>{{ fmtSize(totalStorageUsed) }}</strong></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px" v-if="filteredResources.length>0">
+          <div class="resource-card" v-for="r in filteredResources" :key="r.id">
+            <div class="resource-card-header">
+              <div class="resource-icon">PDF</div>
+              <div class="resource-info">
+                <div class="resource-title">{{ r.title }}</div>
+                <div class="resource-meta"><span>📦 {{ fmtSize(r.size) }}</span><span>📅 {{ fmtDate(r.uploadedAt) }}</span></div>
+              </div>
+            </div>
+            <div class="resource-desc">{{ r.description }}</div>
+            <div class="resource-tags">
+              <span class="resource-tag">{{ r.level || 'General' }}</span>
+              <span class="resource-tag" v-for="tag in (r.tags||[])" :key="tag">#{{ tag }}</span>
+            </div>
+            <div class="resource-footer">
+              <div class="resource-stats">
+                <span>⬇️ {{ r.downloadCount || 0 }}</span>
+                <span class="access-badge" :class="r.access">{{ accessLabel(r.access) }}</span>
+              </div>
+              <div class="resource-actions">
+                <button class="btn btn-ghost btn-icon btn-sm" @click="previewResource(r)">👁</button>
+                <button class="btn btn-ghost btn-icon btn-sm" @click="downloadResourceAsAdmin(r)">⬇️</button>
+                <button class="btn btn-ghost btn-icon btn-sm" @click="openResourceModal(r)">✏️</button>
+                <button class="btn btn-danger btn-icon btn-sm" @click="deleteResource(r)">🗑</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div v-else class="card"><div class="empty-state"><div class="empty-state-icon">📄</div><h3>No resources uploaded</h3><button class="btn btn-primary" @click="openResourceModal()">+ Upload Resource</button></div></div>
+      </div>
+
+      <!-- ============ REPORTS ============ -->
+      <div v-if="currentPage==='reports'" class="page">
+        <div class="page-header">
+          <div><h1 class="page-title">Reports & Analytics</h1></div>
+          <div class="page-actions">
+            <select class="filter-select" v-model="reportRange" @change="updateReportCharts">
+              <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+            </select>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon green">💰</div></div><div class="stat-card-value">UGX {{ fmtPrice(reportStats.revenue) }}</div><div class="stat-card-label">Revenue</div></div>
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon blue">📅</div></div><div class="stat-card-value">{{ reportStats.bookings }}</div><div class="stat-card-label">Bookings</div></div>
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon amber">📊</div></div><div class="stat-card-value">UGX {{ fmtPrice(reportStats.avgBooking) }}</div><div class="stat-card-label">Avg. Value</div></div>
+          <div class="stat-card"><div class="stat-card-header"><div class="stat-card-icon cyan">✅</div></div><div class="stat-card-value">{{ reportStats.completionRate }}%</div><div class="stat-card-label">Completion</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-header"><div class="card-title">Revenue Trend</div></div><div class="chart-container"><canvas id="reportRevenueChart"></canvas></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">By Level</div></div><div class="chart-container"><canvas id="reportLevelChart"></canvas></div></div>
+        </div>
+      </div>
+
+      <!-- ============ SETTINGS ============ -->
+      <div v-if="currentPage==='settings'" class="page">
+        <div class="page-header">
+          <div><h1 class="page-title">Settings</h1></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">💳 Payment Numbers</div></div>
+              <div v-for="(num,i) in settings.paymentNumbers" :key="i" style="display:flex;gap:8px;margin-bottom:10px">
+                <input type="text" class="filter-input" v-model="num.value" placeholder="07XXXXXXXX" style="flex:1">
+                <input type="text" class="filter-input" v-model="num.network" placeholder="Network" style="flex:1">
+                <button class="btn btn-danger btn-icon btn-sm" @click="removePaymentNumber(i)">✕</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" @click="addPaymentNumber">+ Add Number</button>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📞 Contact Info</div></div>
+              <div class="form-group"><label>WhatsApp</label><input type="text" v-model="settings.whatsapp"></div>
+              <div class="form-group"><label>Email</label><input type="email" v-model="settings.email"></div>
+              <div class="form-group"><label>Business Name</label><input type="text" v-model="settings.businessName"></div>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📅 Booking Settings</div></div>
+              <div class="form-group"><label>Default Duration (min)</label><input type="number" v-model.number="settings.defaultDuration" min="30" step="15"></div>
+              <div class="form-group">
+                <label>Auto-confirm Payments</label>
+                <select v-model="settings.autoConfirm"><option :value="false">Manual</option><option :value="true">Auto</option></select>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">🔐 Admin Account</div></div>
+              <div style="padding:10px;background:var(--surface-2);border-radius:8px;margin-bottom:12px;font-size:12px">
+                <div><strong>Username:</strong> {{ adminUser.username || 'admin' }}</div>
+                <div style="margin-top:4px"><strong>Status:</strong> <span style="color:var(--success)">● Active</span></div>
+              </div>
+              <div class="form-group"><label>Admin Name</label><input type="text" v-model="adminUser.name"></div>
+              <div class="form-group"><label>New Password</label><input type="password" v-model="newPassword" placeholder="Leave blank to keep current"></div>
+              <div class="form-group"><label>Confirm Password</label><input type="password" v-model="confirmPassword" placeholder="Re-enter new password"></div>
+              <button class="btn btn-primary btn-sm" @click="updateAdminPassword">Update Password</button>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+          <button class="btn btn-primary" @click="saveSettings">💾 Save All Settings</button>
+          <button class="btn btn-danger" @click="clearAllData" style="margin-left:auto">🗑 Clear All Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODALS ============ -->
+  <!-- Booking Detail -->
+  <div class="modal-overlay" v-if="showBookingModal" @click.self="showBookingModal=false">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div><div class="modal-title">Booking Details</div><div style="font-size:12px;color:var(--text-secondary);margin-top:2px">#{{ selectedBooking?.bookingRef }}</div></div>
+        <button class="modal-close" @click="showBookingModal=false">✕</button>
+      </div>
+      <div class="modal-body" v-if="selectedBooking">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap">
+          <span class="badge" :class="'badge-'+selectedBooking.status" style="font-size:12px;padding:5px 14px"><span class="badge-dot"></span>{{ selectedBooking.status.toUpperCase() }}</span>
+          <div style="display:flex;gap:6px">
+            <button v-if="selectedBooking.status==='pending'" class="btn btn-success btn-sm" @click="approveBooking(selectedBooking);showBookingModal=false">✓ Approve</button>
+            <button v-if="selectedBooking.status==='pending'" class="btn btn-danger btn-sm" @click="rejectBooking(selectedBooking);showBookingModal=false">✕ Reject</button>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:20px">
+          <div>
+            <h4 style="font-size:12px;font-weight:700;margin-bottom:10px;color:var(--text-secondary);text-transform:uppercase">Student</h4>
+            <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value">{{ selectedBooking.userName }}</span></div>
+            <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value">{{ selectedBooking.userEmail }}</span></div>
+            <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value">{{ selectedBooking.userPhone }}</span></div>
+          </div>
+          <div>
+            <h4 style="font-size:12px;font-weight:700;margin-bottom:10px;color:var(--text-secondary);text-transform:uppercase">Session</h4>
+            <div class="detail-row"><span class="detail-label">Level</span><span class="detail-value"><span class="badge" :class="'badge-'+selectedBooking.level.toLowerCase()">{{ selectedBooking.level }}</span></span></div>
+            <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value"><span class="badge" :class="'badge-'+selectedBooking.type">{{ selectedBooking.type }}</span></span></div>
+            <div class="detail-row"><span class="detail-label">Date</span><span class="detail-value">{{ fmtDate(selectedBooking.date) }} {{ selectedBooking.time }}</span></div>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <h4 style="font-size:12px;font-weight:700;margin-bottom:10px;color:var(--text-secondary);text-transform:uppercase">Items</h4>
+          <div style="background:var(--surface-2);border-radius:8px;padding:12px">
+            <div v-for="item in selectedBooking.items" :key="item.id" style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px">
+              <div style="flex:1"><div style="font-weight:600;font-size:13px">{{ item.title }}</div></div>
+              <div style="font-weight:700;color:var(--primary)">UGX {{ fmtPrice(item.price) }}</div>
+            </div>
+            <div style="padding-top:10px;display:flex;justify-content:space-between;font-weight:700">
+              <span>Total</span><span style="color:var(--primary)">UGX {{ fmtPrice(selectedBooking.total) }}</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:20px">
+          <h4 style="font-size:12px;font-weight:700;margin-bottom:10px;color:var(--text-secondary);text-transform:uppercase">Payment</h4>
+          <div class="detail-row"><span class="detail-label">Transaction ID</span><span class="detail-value" style="font-family:monospace">{{ selectedBooking.transactionId }}</span></div>
+          <div class="detail-row"><span class="detail-label">Created</span><span class="detail-value">{{ fmtDateTime(selectedBooking.createdAt) }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Modal -->
+  <div class="modal-overlay" v-if="showCourseModal" @click.self="showCourseModal=false">
+    <div class="modal modal-xl">
+      <div class="modal-header">
+        <div class="modal-title">{{ editingCourse ? 'Edit Course' : 'Create Course' }}</div>
+        <button class="modal-close" @click="showCourseModal=false">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group full"><label>Title *</label><input type="text" v-model="courseForm.title" placeholder="Course title"></div>
+          <div class="form-group full"><label>Description *</label><textarea v-model="courseForm.description" placeholder="Description..." rows="3"></textarea></div>
+          <div class="form-group"><label>Level</label><select v-model="courseForm.level"><option value="UCE">UCE</option><option value="UACE">UACE</option></select></div>
+          <div class="form-group"><label>Type</label><select v-model="courseForm.type"><option value="practical">Practical</option><option value="theory">Theory</option></select></div>
+          <div class="form-group"><label>Price (UGX)</label><input type="number" v-model.number="courseForm.price" min="0" step="1000"></div>
+          <div class="form-group"><label>Duration</label><input type="text" v-model="courseForm.totalDuration" placeholder="e.g. 10 hours"></div>
+          <div class="form-group full">
+            <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" v-model="courseForm.active" style="width:auto"> Active</label>
+          </div>
+        </div>
+        <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <h4 style="font-size:14px;font-weight:700">📚 Modules</h4>
+            <button class="btn btn-ghost btn-sm" @click="addModule">+ Add Module</button>
+          </div>
+          <div class="module-list" v-if="courseForm.modules.length>0">
+            <div class="module-item" v-for="(m,i) in courseForm.modules" :key="i">
+              <div class="module-header">
+                <div style="display:flex;align-items:center;flex:1;gap:8px">
+                  <div class="module-number">{{ i+1 }}</div>
+                  <input type="text" class="module-title-input" v-model="m.title" placeholder="Module title">
+                </div>
+                <button class="btn btn-danger btn-icon btn-sm" @click="removeModule(i)">✕</button>
+              </div>
+              <textarea class="module-desc-input" v-model="m.description" placeholder="Description..." rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" @click="showCourseModal=false">Cancel</button>
+        <button class="btn btn-primary" @click="saveCourse">{{ editingCourse ? 'Update' : 'Create' }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service Modal -->
+  <div class="modal-overlay" v-if="showServiceModal" @click.self="showServiceModal=false">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">{{ editingService ? 'Edit Service' : 'Add Service' }}</div>
+        <button class="modal-close" @click="showServiceModal=false">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Label</label><input type="text" v-model="serviceForm.label"></div>
+          <div class="form-group"><label>Level</label><select v-model="serviceForm.level"><option value="UCE">UCE</option><option value="UACE">UACE</option></select></div>
+          <div class="form-group"><label>Type</label><select v-model="serviceForm.type"><option value="practical">Practical</option><option value="theory">Theory</option></select></div>
+          <div class="form-group"><label>Duration</label><input type="text" v-model="serviceForm.duration"></div>
+          <div class="form-group full"><label>Title</label><input type="text" v-model="serviceForm.title"></div>
+          <div class="form-group full"><label>Description</label><textarea v-model="serviceForm.desc"></textarea></div>
+          <div class="form-group full"><label>Price (UGX)</label><input type="number" v-model.number="serviceForm.price" min="0" step="1000"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" @click="showServiceModal=false">Cancel</button>
+        <button class="btn btn-primary" @click="saveService">{{ editingService ? 'Update' : 'Create' }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Discount Modal -->
+  <div class="modal-overlay" v-if="showDiscountModal" @click.self="showDiscountModal=false">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title">{{ editingDiscount ? 'Edit Discount' : 'Create Discount' }}</div>
+        <button class="modal-close" @click="showDiscountModal=false">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Code *</label><input type="text" v-model="discountForm.code" placeholder="e.g. SAVE20" style="text-transform:uppercase;font-family:monospace;font-weight:700" @input="discountForm.code=discountForm.code.toUpperCase().replace(/\s/g,'')"></div>
+          <div class="form-group"><label>Type</label><select v-model="discountForm.type"><option value="percent">Percentage</option><option value="fixed">Fixed (UGX)</option></select></div>
+          <div class="form-group"><label>Value *</label><input type="number" v-model.number="discountForm.value" min="0"></div>
+          <div class="form-group"><label>Min. Amount (UGX)</label><input type="number" v-model.number="discountForm.minAmount" min="0" step="1000"></div>
+          <div class="form-group"><label>Start Date</label><input type="date" v-model="discountForm.startsAt"></div>
+          <div class="form-group"><label>Expiry Date</label><input type="date" v-model="discountForm.expiresAt"></div>
+          <div class="form-group"><label>Max Uses</label><input type="number" v-model.number="discountForm.maxUses" min="0"></div>
+          <div class="form-group"><label>Per Student</label><input type="number" v-model.number="discountForm.maxUsesPerUser" min="0"></div>
+          <div class="form-group full"><label>Description</label><input type="text" v-model="discountForm.description"></div>
+          <div class="form-group full"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" v-model="discountForm.active" style="width:auto"> Active</label></div>
+        </div>
+        <div v-if="discountForm.code" style="margin-top:16px">
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;font-weight:600">PREVIEW:</div>
+          <div class="code-display">{{ discountForm.code }}</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" @click="generateRandomCode">🎲 Generate</button>
+        <button class="btn btn-ghost" @click="showDiscountModal=false">Cancel</button>
+        <button class="btn btn-primary" @click="saveDiscount">{{ editingDiscount ? 'Update' : 'Create' }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resource Modal -->
+  <div class="modal-overlay" v-if="showResourceModal" @click.self="showResourceModal=false">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title">{{ editingResource ? 'Edit Resource' : 'Upload PDF' }}</div>
+        <button class="modal-close" @click="showResourceModal=false">✕</button>
+      </div>
+      <div class="modal-body">
+        <div v-if="!editingResource">
+          <div class="upload-zone" :class="{dragover:isDragging}" @click="$refs.fileInput.click()" @dragover.prevent="isDragging=true" @dragleave="isDragging=false" @drop.prevent="handleFileDrop">
+            <div class="upload-zone-icon">📄</div>
+            <div class="upload-zone-title">{{ resourceForm.fileName || 'Drop PDF here or click to browse' }}</div>
+            <div class="upload-zone-subtitle" v-if="resourceForm.fileName">{{ fmtSize(resourceForm.size) }}</div>
+            <div class="upload-zone-hint">Max 4 MB (PDF only)</div>
+          </div>
+          <input type="file" ref="fileInput" accept="application/pdf" style="display:none" @change="handleFileSelect">
+          <div v-if="uploadProgress>0 && uploadProgress<100" class="upload-progress">
+            <div class="progress-bar"><div class="progress-fill" :style="{width:uploadProgress+'%'}"></div></div>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-top:16px">
+          <div class="form-group full"><label>Title *</label><input type="text" v-model="resourceForm.title"></div>
+          <div class="form-group full"><label>Description</label><textarea v-model="resourceForm.description" rows="2"></textarea></div>
+          <div class="form-group"><label>Level</label><select v-model="resourceForm.level"><option value="general">General</option><option value="UCE">UCE</option><option value="UACE">UACE</option></select></div>
+          <div class="form-group"><label>Access</label>
+            <select v-model="resourceForm.access">
+              <option value="public">🌐 Public</option>
+              <option value="students">👥 Students Only</option>
+              <option value="paid">💰 Paid Students</option>
+              <option value="course">🎓 Course-Specific</option>
+            </select>
+          </div>
+          <div class="form-group full" v-if="resourceForm.access==='course'">
+            <label>Linked Course *</label>
+            <select v-model="resourceForm.courseId">
+              <option value="">Select...</option>
+              <option v-for="c in courses" :key="c.id" :value="c.id">{{ c.title }}</option>
+            </select>
+          </div>
+          <div class="form-group full"><label>Tags (comma separated)</label><input type="text" v-model="resourceForm.tagsInput"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" @click="showResourceModal=false">Cancel</button>
+        <button class="btn btn-primary" @click="saveResource" :disabled="!editingResource && !resourceForm.fileData">{{ editingResource ? 'Update' : 'Upload' }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Modal -->
+  <div class="modal-overlay" v-if="showStudentModal" @click.self="showStudentModal=false">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div class="modal-title">Student Profile</div>
+        <button class="modal-close" @click="showStudentModal=false">✕</button>
+      </div>
+      <div class="modal-body" v-if="selectedStudent">
+        <div style="display:flex;gap:16px;align-items:center;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)">
+          <div class="table-user-avatar" style="width:64px;height:64px;font-size:24px">{{ selectedStudent.name.charAt(0).toUpperCase() }}</div>
+          <div style="flex:1">
+            <h3 style="font-size:18px;font-weight:700">{{ selectedStudent.name }}</h3>
+            <div style="font-size:13px;color:var(--text-secondary)">{{ selectedStudent.email }}</div>
+            <div style="font-size:13px;color:var(--text-secondary)">📱 {{ selectedStudent.phone }}</div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card" style="padding:14px"><div class="stat-card-value" style="font-size:22px">{{ selectedStudent.bookingCount }}</div><div class="stat-card-label">Bookings</div></div>
+          <div class="stat-card" style="padding:14px"><div class="stat-card-value" style="font-size:22px;color:var(--primary)">UGX {{ fmtPrice(selectedStudent.totalSpent) }}</div><div class="stat-card-label">Spent</div></div>
+          <div class="stat-card" style="padding:14px"><div class="stat-card-value" style="font-size:22px">{{ selectedStudent.downloadsCount || 0 }}</div><div class="stat-card-label">Downloads</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp } = Vue;
+
+const DEFAULT_SERVICES = {
+  UCE: {
+    practical: [
+      { id:'uce-p1', label:'Item 1', title:'Computer Hardware Assembly & Troubleshooting', desc:'Hands-on session covering computer components identification, assembly, and common hardware troubleshooting techniques.', duration:'1.5 hrs', price:25000 },
+      { id:'uce-p2', label:'Item 2', title:'Software Installation & Configuration', desc:'Practical session on operating system installation, software setup, driver configuration, and system optimization.', duration:'1.5 hrs', price:25000 }
+    ],
+    theory: [
+      { id:'uce-t1', label:'Item 1', title:'Computer Fundamentals & Operations', desc:'Core concepts of computer systems, data representation, binary systems, and basic computer operations.', duration:'1 hr', price:20000 },
+      { id:'uce-t2', label:'Item 2/3', title:'Programming Concepts & Logic', desc:'Introduction to programming logic, flowcharts, pseudocode, algorithms, and basic programming constructs.', duration:'1.5 hrs', price:25000 },
+      { id:'uce-t4', label:'Item 4/5', title:'Information Systems & Society', desc:'Impact of ICT on society, information systems, internet usage, ethics, and data security fundamentals.', duration:'1 hr', price:20000 }
+    ]
+  },
+  UACE: {
+    practical: [
+      { id:'uace-p1', label:'Item 1', title:'Network Setup & Configuration', desc:'Advanced practical session on LAN/WAN setup, IP addressing, subnetting, router and switch configuration.', duration:'2 hrs', price:35000 },
+      { id:'uace-p2', label:'Item 2', title:'Database Design & Implementation', desc:'Hands-on database creation, table design, relationships, SQL queries, and data management using DBMS tools.', duration:'2 hrs', price:35000 }
+    ],
+    theory: [
+      { id:'uace-t1', label:'Item 1', title:'Advanced Programming & Algorithms', desc:'In-depth study of programming paradigms, data structures, algorithm design, complexity analysis, and problem-solving.', duration:'2 hrs', price:30000 },
+      { id:'uace-t2', label:'Item 2/3', title:'Systems Analysis & Design', desc:'System development lifecycle, requirements analysis, system design methodologies, testing, and implementation strategies.', duration:'1.5 hrs', price:30000 }
+    ]
+  }
+};
+
+// Default credentials
+const DEFAULT_USERNAME = 'admin';
+const DEFAULT_PASSWORD = 'iask2026';
+
+// Simple hash function
+function simpleHash(str) {
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) + hash) + str.charCodeAt(i);
+    hash = hash & hash; // Convert to 32bit integer
+  }
+  return Math.abs(hash).toString(36);
+}
+
+// Pre-computed default hash
+const DEFAULT_PASSWORD_HASH = simpleHash(DEFAULT_PASSWORD);
+
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
+
+createApp({
+  data() {
+    return {
+      // Auth
+      isAuthenticated: false,
+      loginForm: { username: '', password: '' },
+      loginError: null,
+      loginSuccess: '',
+      loginLoading: false,
+      showPassword: false,
+      showTroubleshooting: false,
+      hasCustomCredentials: false,
+      adminUser: { name: 'Administrator', username: 'admin' },
+
+      // UI
+      currentPage: 'dashboard',
+      sidebarOpen: false,
+      theme: localStorage.getItem('iask-admin-theme') || 'light',
+      toasts: [],
+
+      // Data
+      bookings: [],
+      services: JSON.parse(JSON.stringify(DEFAULT_SERVICES)),
+      courses: [],
+      discounts: [],
+      resources: [],
+      settings: {
+        paymentNumbers: [{ value: '0783061865', network: 'MTN MoMo' }, { value: '0705041238', network: 'Airtel Money' }],
+        whatsapp: '+256 783 061 865',
+        email: 'tteeronicholasjulius@gmail.com',
+        businessName: 'iAsk ICT Consultation',
+        defaultDuration: 90,
+        autoConfirm: false
+      },
+
+      // Filters
+      bookingSearch: '',
+      bookingFilter: { status: '', level: '', type: '' },
+      paymentTab: 'pending',
+      studentSearch: '',
+      serviceLevel: 'UCE',
+      serviceType: 'practical',
+      courseSearch: '',
+      courseFilter: { level: '', type: '', active: '' },
+      discountFilter: 'all',
+      resourceSearch: '',
+      resourceFilter: { access: '', level: '' },
+
+      // Modals
+      showServiceModal: false,
+      editingService: null,
+      serviceForm: { label:'', title:'', desc:'', duration:'', price:0, level:'UCE', type:'practical' },
+      showCourseModal: false,
+      editingCourse: null,
+      courseForm: { title:'', description:'', level:'UCE', type:'practical', price:0, totalDuration:'', active:true, modules:[] },
+      showDiscountModal: false,
+      editingDiscount: null,
+      discountForm: { code:'', type:'percent', value:0, description:'', minAmount:0, startsAt:'', expiresAt:'', maxUses:null, maxUsesPerUser:1, active:true },
+      showResourceModal: false,
+      editingResource: null,
+      resourceForm: { title:'', description:'', level:'general', access:'public', courseId:'', tagsInput:'', fileName:'', size:0, fileData:null },
+      isDragging: false,
+      uploadProgress: 0,
+      showBookingModal: false,
+      selectedBooking: null,
+      showStudentModal: false,
+      selectedStudent: null,
+
+      // Charts
+      chartRange: '7',
+      revenueChart: null,
+      reportRange: '30',
+      reportRevenueChart: null,
+      reportLevelChart: null,
+
+      // Settings
+      newPassword: '',
+      confirmPassword: ''
+    }
+  },
+  computed: {
+    pageTitle() {
+      const t = { dashboard:'Dashboard', bookings:'Bookings', payments:'Payments', students:'Students', courses:'Courses', services:'Services', discounts:'Discounts', resources:'Resources', reports:'Reports', settings:'Settings' };
+      return t[this.currentPage] || 'Dashboard';
+    },
+    pageSubtitle() {
+      const s = {
+        dashboard:'Overview of your consultation platform',
+        bookings:`${this.bookings.length} total bookings`,
+        payments:`${this.pendingCount} pending`,
+        students:`${this.studentsList.length} students`,
+        courses:`${this.courses.length} courses`,
+        services:'Consultation items',
+        discounts:`${this.activeDiscountsCount} active`,
+        resources:`${this.resources.length} resources`,
+        reports:'Analytics',
+        settings:'Configuration'
+      };
+      return s[this.currentPage] || '';
+    },
+    pendingCount() { return this.bookings.filter(b => b.status === 'pending').length; },
+    pendingPayments() { return this.bookings.filter(b => b.status === 'pending').sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)); },
+    verifiedPayments() { return this.bookings.filter(b => ['confirmed','completed'].includes(b.status)).sort((a,b) => new Date(b.verifiedAt || b.createdAt) - new Date(a.verifiedAt || a.createdAt)); },
+    stats() {
+      const confirmed = this.bookings.filter(b => ['confirmed','completed'].includes(b.status));
+      return {
+        totalBookings: this.bookings.length,
+        pendingBookings: this.pendingCount,
+        totalRevenue: confirmed.reduce((s,b) => s + b.total, 0),
+        totalStudents: new Set(this.bookings.map(b => b.userEmail)).size
+      };
+    },
+    recentActivity() {
+      const acts = [];
+      this.bookings.slice().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0,10).forEach(b => {
+        acts.push({ id: b.id+'-b', icon:'📅', title:`Booking from ${b.userName}`, subtitle:`${b.level} ${b.type} • UGX ${this.fmtPrice(b.total)}`, date:b.createdAt, bgColor:'rgba(79,70,229,0.1)', color:'var(--primary)' });
+      });
+      return acts.sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0,8);
+    },
+    filteredBookings() {
+      let r = this.bookings.slice();
+      if (this.bookingSearch) {
+        const q = this.bookingSearch.toLowerCase();
+        r = r.filter(b => (b.userName||'').toLowerCase().includes(q) || (b.userEmail||'').toLowerCase().includes(q) || (b.bookingRef||'').toLowerCase().includes(q));
+      }
+      if (this.bookingFilter.status) r = r.filter(b => b.status === this.bookingFilter.status);
+      if (this.bookingFilter.level) r = r.filter(b => b.level === this.bookingFilter.level);
+      return r.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+    },
+    studentsList() {
+      const map = {};
+      this.bookings.forEach(b => {
+        if (!map[b.userEmail]) map[b.userEmail] = { email:b.userEmail, name:b.userName, phone:b.userPhone, school:b.userSchool||'', bookings:[], totalSpent:0, downloadsCount:0 };
+        map[b.userEmail].bookings.push(b);
+        if (['confirmed','completed'].includes(b.status)) map[b.userEmail].totalSpent += b.total;
+      });
+      this.resources.forEach(r => {
+        (r.downloads || []).forEach(d => { if (map[d.email]) map[d.email].downloadsCount++; });
+      });
+      return Object.values(map).map(s => ({ ...s, bookingCount: s.bookings.length })).sort((a,b) => b.totalSpent - a.totalSpent);
+    },
+    filteredStudents() {
+      if (!this.studentSearch) return this.studentsList;
+      const q = this.studentSearch.toLowerCase();
+      return this.studentsList.filter(s => s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q));
+    },
+    currentServiceItems() { return this.services[this.serviceLevel]?.[this.serviceType] || []; },
+    filteredCourses() {
+      let r = this.courses.slice();
+      if (this.courseSearch) {
+        const q = this.courseSearch.toLowerCase();
+        r = r.filter(c => c.title.toLowerCase().includes(q));
+      }
+      if (this.courseFilter.level) r = r.filter(c => c.level === this.courseFilter.level);
+      if (this.courseFilter.type) r = r.filter(c => c.type === this.courseFilter.type);
+      return r;
+    },
+    activeDiscountsCount() { return this.discounts.filter(d => this.isDiscountActive(d)).length; },
+    filteredDiscounts() {
+      let r = this.discounts.slice();
+      if (this.discountFilter === 'active') r = r.filter(d => this.isDiscountActive(d));
+      else if (this.discountFilter === 'expired') r = r.filter(d => this.isDiscountExpired(d));
+      return r;
+    },
+    totalDownloads() { return this.resources.reduce((s,r) => s + (r.downloadCount || 0), 0); },
+    totalStorageUsed() { return this.resources.reduce((s,r) => s + (r.size || 0), 0); },
+    filteredResources() {
+      let r = this.resources.slice();
+      if (this.resourceSearch) {
+        const q = this.resourceSearch.toLowerCase();
+        r = r.filter(x => x.title.toLowerCase().includes(q));
+      }
+      if (this.resourceFilter.access) r = r.filter(x => x.access === this.resourceFilter.access);
+      return r.sort((a,b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+    },
+    reportStats() {
+      const days = parseInt(this.reportRange);
+      const cutoff = Date.now() - days * 86400000;
+      const pb = this.bookings.filter(b => new Date(b.createdAt).getTime() >= cutoff);
+      const confirmed = pb.filter(b => ['confirmed','completed'].includes(b.status));
+      const revenue = confirmed.reduce((s,b) => s + b.total, 0);
+      return {
+        revenue,
+        bookings: pb.length,
+        avgBooking: confirmed.length > 0 ? Math.round(revenue / confirmed.length) : 0,
+        completionRate: pb.length > 0 ? Math.round((pb.filter(b => b.status === 'completed').length / pb.length) * 100) : 0
+      };
+    }
+  },
+  watch: {
+    theme(t) { document.documentElement.setAttribute('data-theme', t); localStorage.setItem('iask-admin-theme', t); },
+    currentPage(p) {
+      this.sidebarOpen = false;
+      if (p === 'dashboard') this.$nextTick(() => this.initRevenueChart());
+      if (p === 'reports') this.$nextTick(() => this.initReportCharts());
+    }
+  },
+  mounted() {
+    document.documentElement.setAttribute('data-theme', this.theme);
+    this.checkCredentialsStatus();
+    this.checkAuth();
+    this.loadData();
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'iask-bookings') { this.loadData(); this.toast('New booking received!', 'success'); }
+    });
+  },
+  methods: {
+    // ============ AUTH ============
+    checkCredentialsStatus() {
+      const saved = localStorage.getItem('iask-admin-creds');
+      this.hasCustomCredentials = !!saved;
+    },
+    checkAuth() {
+      const s = localStorage.getItem('iask-admin-session');
+      if (s) {
+        try {
+          const d = JSON.parse(s);
+          this.isAuthenticated = true;
+          this.adminUser = d.user || this.adminUser;
+          this.$nextTick(() => this.initRevenueChart());
+        } catch(e) {
+          localStorage.removeItem('iask-admin-session');
+        }
+      }
+    },
+    clearLoginMessages() {
+      this.loginError = null;
+      this.loginSuccess = '';
+    },
+    handleLogin() {
+      this.clearLoginMessages();
+
+      // Validate inputs
+      const username = this.loginForm.username.trim();
+      const password = this.loginForm.password;
+
+      if (!username) {
+        this.loginError = { title: 'Username required', message: 'Please enter your username.' };
+        return;
+      }
+      if (!password) {
+        this.loginError = { title: 'Password required', message: 'Please enter your password.' };
+        return;
+      }
+
+      this.loginLoading = true;
+
+      // Simulate async login
+      setTimeout(() => {
+        try {
+          // Get stored credentials or use defaults
+          const saved = localStorage.getItem('iask-admin-creds');
+          let validUsername = DEFAULT_USERNAME;
+          let validPasswordHash = DEFAULT_PASSWORD_HASH;
+
+          if (saved) {
+            try {
+              const creds = JSON.parse(saved);
+              if (creds.username) validUsername = creds.username;
+              if (creds.passwordHash) validPasswordHash = creds.passwordHash;
+            } catch(e) {
+              console.warn('Could not parse saved credentials, using defaults');
+              localStorage.removeItem('iask-admin-creds');
+            }
+          }
+
+          // Compute hash of entered password
+          const enteredHash = simpleHash(password);
+
+          console.log('Login attempt:', { username, validUsername, match: username === validUsername && enteredHash === validPasswordHash });
+
+          // Check credentials
+          if (username === validUsername && enteredHash === validPasswordHash) {
+            // SUCCESS
+            this.isAuthenticated = true;
+            this.adminUser.name = username === 'admin' ? 'Administrator' : username;
+            this.adminUser.username = username;
+            localStorage.setItem('iask-admin-session', JSON.stringify({
+              user: this.adminUser,
+              loginTime: new Date().toISOString()
+            }));
+            this.loginForm = { username: '', password: '' };
+            this.toast('Welcome back, ' + this.adminUser.name + '!', 'success');
+            this.$nextTick(() => this.initRevenueChart());
+          } else {
+            // FAILURE - provide helpful error
+            if (username !== validUsername) {
+              this.loginError = {
+                title: 'Username not found',
+                message: `The username "${username}" is not registered. Default username is "admin".`
+              };
+            } else {
+              this.loginError = {
+                title: 'Incorrect password',
+                message: 'The password you entered is wrong. Check Caps Lock and try again.'
+              };
+            }
+          }
+        } catch(err) {
+          console.error('Login error:', err);
+          this.loginError = {
+            title: 'Login error',
+            message: 'Something went wrong. Please try again or reset credentials.'
+          };
+        }
+        this.loginLoading = false;
+      }, 400);
+    },
+    fillDemoCredentials() {
+      this.loginForm.username = DEFAULT_USERNAME;
+      this.loginForm.password = DEFAULT_PASSWORD;
+      this.clearLoginMessages();
+      this.loginSuccess = 'Demo credentials filled! Click Sign In to continue.';
+      this.toast('Demo credentials filled', 'success');
+    },
+    resetToDefaultCredentials() {
+      if (!confirm('Reset admin credentials to default?\n\nUsername: admin\nPassword: iask2026')) return;
+      localStorage.removeItem('iask-admin-creds');
+      this.hasCustomCredentials = false;
+      this.loginForm = { username: DEFAULT_USERNAME, password: DEFAULT_PASSWORD };
+      this.loginSuccess = 'Credentials reset to default! You can now sign in.';
+      this.toast('Credentials reset to default', 'success');
+    },
+    clearAllBrowserData() {
+      if (!confirm('⚠️ This will clear ALL admin data including:\n- Bookings\n- Courses\n- Discounts\n- Resources\n- Settings\n- Credentials\n\nThis cannot be undone. Continue?')) return;
+      const keys = ['iask-admin-session','iask-admin-creds','iask-bookings','iask-services','iask-courses','iask-discounts','iask-resources','iask-admin-settings','iask-admin-theme'];
+      keys.forEach(k => localStorage.removeItem(k));
+      this.toast('All data cleared. Reloading...', 'success');
+      setTimeout(() => location.reload(), 1000);
+    },
+    logout() {
+      if (!confirm('Sign out?')) return;
+      this.isAuthenticated = false;
+      localStorage.removeItem('iask-admin-session');
+      this.toast('Signed out', 'success');
+    },
+
+    // ============ DATA ============
+    loadData() {
+      try {
+        const b = localStorage.getItem('iask-bookings'); if (b) this.bookings = JSON.parse(b);
+        const s = localStorage.getItem('iask-services'); if (s) this.services = JSON.parse(s);
+        const c = localStorage.getItem('iask-courses'); if (c) this.courses = JSON.parse(c);
+        const d = localStorage.getItem('iask-discounts'); if (d) this.discounts = JSON.parse(d);
+        const r = localStorage.getItem('iask-resources'); if (r) this.resources = JSON.parse(r);
+        const st = localStorage.getItem('iask-admin-settings'); if (st) this.settings = { ...this.settings, ...JSON.parse(st) };
+      } catch(e) { console.error('Load error:', e); }
+    },
+    saveBookings() { localStorage.setItem('iask-bookings', JSON.stringify(this.bookings)); },
+    saveServices() { localStorage.setItem('iask-services', JSON.stringify(this.services)); },
+    saveCourses() { localStorage.setItem('iask-courses', JSON.stringify(this.courses)); },
+    saveDiscounts() { localStorage.setItem('iask-discounts', JSON.stringify(this.discounts)); },
+    saveResources() {
+      try { localStorage.setItem('iask-resources', JSON.stringify(this.resources)); }
+      catch(e) { if (e.name === 'QuotaExceededError') this.toast('Storage full!', 'error'); }
+    },
+    saveSettings() { localStorage.setItem('iask-admin-settings', JSON.stringify(this.settings)); this.toast('Settings saved', 'success'); },
+
+    navigate(p) { this.currentPage = p; window.scrollTo({ top: 0, behavior: 'smooth' }); },
+
+    // ============ BOOKINGS ============
+    viewBooking(b) { this.selectedBooking = b; this.showBookingModal = true; },
+    approveBooking(b) {
+      if (!confirm(`Approve booking #${b.bookingRef}?`)) return;
+      const booking = this.bookings.find(x => x.id === b.id);
+      if (booking) {
+        booking.status = 'confirmed';
+        booking.verifiedAt = new Date().toISOString();
+        booking.verifiedBy = this.adminUser.name;
+        this.saveBookings();
+        this.toast(`Approved #${b.bookingRef}`, 'success');
+      }
+    },
+    rejectBooking(b) {
+      const reason = prompt(`Reject booking #${b.bookingRef}?\nEnter reason (optional):`);
+      if (reason === null) return;
+      const booking = this.bookings.find(x => x.id === b.id);
+      if (booking) {
+        booking.status = 'rejected';
+        booking.rejectionReason = reason;
+        booking.verifiedAt = new Date().toISOString();
+        this.saveBookings();
+        this.toast(`Rejected #${b.bookingRef}`, 'warning');
+      }
+    },
+    resetBookingFilters() { this.bookingSearch = ''; this.bookingFilter = { status: '', level: '', type: '' }; },
+    contactStudent(b) {
+      const msg = encodeURIComponent(`Hello ${b.userName},\n\nRegarding booking #${b.bookingRef}.\n\n`);
+      window.open(`https://wa.me/${b.userPhone.replace(/\D/g,'')}?text=${msg}`, '_blank');
+    },
+    viewStudent(s) { this.selectedStudent = s; this.showStudentModal = true; },
+
+    // ============ SERVICES ============
+    openServiceModal(item = null) {
+      if (item) {
+        this.editingService = item;
+        this.serviceForm = { label:item.label, title:item.title, desc:item.desc, duration:item.duration, price:item.price, level:this.serviceLevel, type:this.serviceType };
+      } else {
+        this.editingService = null;
+        this.serviceForm = { label:'', title:'', desc:'', duration:'', price:0, level:this.serviceLevel, type:this.serviceType };
+      }
+      this.showServiceModal = true;
+    },
+    saveService() {
+      if (!this.serviceForm.title || !this.serviceForm.label) { this.toast('Fill label and title', 'error'); return; }
+      const lvl = this.serviceForm.level, typ = this.serviceForm.type;
+      if (!this.services[lvl]) this.services[lvl] = {};
+      if (!this.services[lvl][typ]) this.services[lvl][typ] = [];
+      if (this.editingService) {
+        const idx = this.services[lvl][typ].findIndex(i => i.id === this.editingService.id);
+        if (idx > -1) this.services[lvl][typ][idx] = { ...this.editingService, ...this.serviceForm };
+        this.toast('Updated', 'success');
+      } else {
+        this.services[lvl][typ].push({ id:`${lvl.toLowerCase()}-${typ[0]}${Date.now()}`, ...this.serviceForm });
+        this.toast('Created', 'success');
+      }
+      this.saveServices();
+      this.showServiceModal = false;
+    },
+    deleteService(item) {
+      if (!confirm(`Delete "${item.title}"?`)) return;
+      this.services[this.serviceLevel][this.serviceType] = this.services[this.serviceLevel][this.serviceType].filter(i => i.id !== item.id);
+      this.saveServices();
+      this.toast('Deleted', 'success');
+    },
+
+    // ============ COURSES ============
+    openCourseModal(course = null) {
+      if (course) {
+        this.editingCourse = course;
+        this.courseForm = { title:course.title, description:course.description, level:course.level, type:course.type, price:course.price, totalDuration:course.totalDuration||'', active:course.active!==false, modules:(course.modules||[]).map(m=>({...m})) };
+      } else {
+        this.editingCourse = null;
+        this.courseForm = { title:'', description:'', level:'UCE', type:'practical', price:0, totalDuration:'', active:true, modules:[] };
+      }
+      this.showCourseModal = true;
+    },
+    addModule() { this.courseForm.modules.push({ title:'', description:'' }); },
+    removeModule(i) { this.courseForm.modules.splice(i, 1); },
+    saveCourse() {
+      if (!this.courseForm.title || !this.courseForm.description) { this.toast('Title and description required', 'error'); return; }
+      if (this.editingCourse) {
+        const idx = this.courses.findIndex(c => c.id === this.editingCourse.id);
+        if (idx > -1) this.courses[idx] = { ...this.courses[idx], ...this.courseForm, updatedAt: new Date().toISOString() };
+        this.toast('Updated', 'success');
+      } else {
+        this.courses.push({ id:'c_'+Date.now(), ...this.courseForm, enrolledCount:0, createdAt:new Date().toISOString() });
+        this.toast('Created', 'success');
+      }
+      this.saveCourses();
+      this.showCourseModal = false;
+    },
+    toggleCourseActive(c) {
+      const course = this.courses.find(x => x.id === c.id);
+      if (course) { course.active = !course.active; this.saveCourses(); this.toast(course.active?'Activated':'Deactivated', 'success'); }
+    },
+    deleteCourse(c) {
+      if (!confirm(`Delete "${c.title}"?`)) return;
+      this.courses = this.courses.filter(x => x.id !== c.id);
+      this.saveCourses();
+      this.toast('Deleted', 'success');
+    },
+
+    // ============ DISCOUNTS ============
+    openDiscountModal(discount = null) {
+      if (discount) {
+        this.editingDiscount = discount;
+        this.discountForm = { code:discount.code, type:discount.type, value:discount.value, description:discount.description||'', minAmount:discount.minAmount||0, startsAt:discount.startsAt?discount.startsAt.split('T')[0]:'', expiresAt:discount.expiresAt?discount.expiresAt.split('T')[0]:'', maxUses:discount.maxUses||null, maxUsesPerUser:discount.maxUsesPerUser||1, active:discount.active!==false };
+      } else {
+        this.editingDiscount = null;
+        this.discountForm = { code:'', type:'percent', value:0, description:'', minAmount:0, startsAt:'', expiresAt:'', maxUses:null, maxUsesPerUser:1, active:true };
+      }
+      this.showDiscountModal = true;
+    },
+    generateRandomCode() {
+      const prefixes = ['SAVE','GET','ICT','IASK','STUDY','PASS','EXAM'];
+      const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+      const num = Math.floor(Math.random() * 900 + 100);
+      const suffix = String.fromCharCode(65 + Math.floor(Math.random() * 26)) + String.fromCharCode(65 + Math.floor(Math.random() * 26));
+      this.discountForm.code = `${prefix}${num}${suffix}`;
+    },
+    isDiscountActive(d) {
+      if (!d.active) return false;
+      const now = Date.now();
+      if (d.startsAt && new Date(d.startsAt).getTime() > now) return false;
+      if (d.expiresAt && new Date(d.expiresAt).getTime() < now) return false;
+      if (d.maxUses && (d.usedCount || 0) >= d.maxUses) return false;
+      return true;
+    },
+    isDiscountExpired(d) { return d.expiresAt && new Date(d.expiresAt).getTime() < Date.now(); },
+    getDiscountStatus(d) {
+      if (!d.active) return 'Inactive';
+      if (this.isDiscountExpired(d)) return 'Expired';
+      if (d.maxUses && (d.usedCount || 0) >= d.maxUses) return 'Max Uses';
+      return 'Active';
+    },
+    getDiscountStatusBadge(d) {
+      if (!d.active) return 'badge-inactive';
+      if (this.isDiscountExpired(d)) return 'badge-expired';
+      return 'badge-active';
+    },
+    saveDiscount() {
+      if (!this.discountForm.code) { this.toast('Code required', 'error'); return; }
+      if (this.discountForm.value <= 0) { this.toast('Value must be > 0', 'error'); return; }
+      if (this.discountForm.type === 'percent' && this.discountForm.value > 100) { this.toast('Max 100%', 'error'); return; }
+      const exists = this.discounts.find(d => d.code === this.discountForm.code && (!this.editingDiscount || d.id !== this.editingDiscount.id));
+      if (exists) { this.toast('Code already exists', 'error'); return; }
+      const data = { ...this.discountForm, startsAt:this.discountForm.startsAt?new Date(this.discountForm.startsAt).toISOString():null, expiresAt:this.discountForm.expiresAt?new Date(this.discountForm.expiresAt+'T23:59:59').toISOString():null };
+      if (this.editingDiscount) {
+        const idx = this.discounts.findIndex(d => d.id === this.editingDiscount.id);
+        if (idx > -1) this.discounts[idx] = { ...this.discounts[idx], ...data };
+        this.toast('Updated', 'success');
+      } else {
+        this.discounts.push({ id:'d_'+Date.now(), usedCount:0, createdAt:new Date().toISOString(), ...data });
+        this.toast('Created', 'success');
+      }
+      this.saveDiscounts();
+      this.showDiscountModal = false;
+    },
+    toggleDiscountActive(d) {
+      const disc = this.discounts.find(x => x.id === d.id);
+      if (disc) { disc.active = !disc.active; this.saveDiscounts(); this.toast(disc.active?'Activated':'Deactivated', 'success'); }
+    },
+    deleteDiscount(d) {
+      if (!confirm(`Delete "${d.code}"?`)) return;
+      this.discounts = this.discounts.filter(x => x.id !== d.id);
+      this.saveDiscounts();
+      this.toast('Deleted', 'success');
+    },
+    copyDiscountCode(code) {
+      navigator.clipboard.writeText(code).then(() => this.toast('Copied!', 'success')).catch(() => this.toast('Copy failed', 'error'));
+    },
+
+    // ============ RESOURCES ============
+    openResourceModal(resource = null) {
+      if (resource) {
+        this.editingResource = resource;
+        this.resourceForm = { title:resource.title, description:resource.description||'', level:resource.level||'general', access:resource.access||'public', courseId:resource.courseId||'', tagsInput:(resource.tags||[]).join(', '), fileName:resource.fileName, size:resource.size, fileData:null };
+      } else {
+        this.editingResource = null;
+        this.resourceForm = { title:'', description:'', level:'general', access:'public', courseId:'', tagsInput:'', fileName:'', size:0, fileData:null };
+        this.uploadProgress = 0;
+      }
+      this.showResourceModal = true;
+    },
+    handleFileSelect(e) { const f = e.target.files[0]; if (f) this.processFile(f); },
+    handleFileDrop(e) { this.isDragging = false; const f = e.dataTransfer.files[0]; if (f) this.processFile(f); },
+    processFile(file) {
+      if (file.type !== 'application/pdf') { this.toast('PDF only', 'error'); return; }
+      if (file.size > MAX_FILE_SIZE) { this.toast(`Max ${this.fmtSize(MAX_FILE_SIZE)}`, 'error'); return; }
+      if (this.totalStorageUsed + file.size > 4.5 * 1024 * 1024) { this.toast('Storage full', 'error'); return; }
+      this.uploadProgress = 10;
+      this.resourceForm.fileName = file.name;
+      this.resourceForm.size = file.size;
+      const reader = new FileReader();
+      reader.onprogress = (e) => { if (e.lengthComputable) this.uploadProgress = 10 + Math.round((e.loaded / e.total) * 80); };
+      reader.onload = (e) => {
+        this.resourceForm.fileData = e.target.result;
+        this.uploadProgress = 100;
+        if (!this.resourceForm.title) this.resourceForm.title = file.name.replace(/\.pdf$/i, '').replace(/[-_]/g, ' ');
+        setTimeout(() => { this.uploadProgress = 0; }, 500);
+      };
+      reader.onerror = () => { this.toast('Read error', 'error'); this.uploadProgress = 0; };
+      reader.readAsDataURL(file);
+    },
+    saveResource() {
+      if (!this.resourceForm.title) { this.toast('Title required', 'error'); return; }
+      if (!this.editingResource && !this.resourceForm.fileData) { this.toast('Upload a PDF', 'error'); return; }
+      if (this.resourceForm.access === 'course' && !this.resourceForm.courseId) { this.toast('Select a course', 'error'); return; }
+      const tags = this.resourceForm.tagsInput.split(',').map(t => t.trim()).filter(t => t);
+      if (this.editingResource) {
+        const idx = this.resources.findIndex(r => r.id === this.editingResource.id);
+        if (idx > -1) this.resources[idx] = { ...this.resources[idx], title:this.resourceForm.title, description:this.resourceForm.description, level:this.resourceForm.level, access:this.resourceForm.access, courseId:this.resourceForm.courseId, tags };
+        this.toast('Updated', 'success');
+      } else {
+        this.resources.push({ id:'r_'+Date.now(), title:this.resourceForm.title, description:this.resourceForm.description, level:this.resourceForm.level, access:this.resourceForm.access, courseId:this.resourceForm.courseId, tags, fileName:this.resourceForm.fileName, fileType:'application/pdf', size:this.resourceForm.size, fileData:this.resourceForm.fileData, downloadCount:0, downloads:[], uploadedAt:new Date().toISOString() });
+        this.toast('Uploaded', 'success');
+      }
+      this.saveResources();
+      this.showResourceModal = false;
+    },
+    deleteResource(r) {
+      if (!confirm(`Delete "${r.title}"?`)) return;
+      this.resources = this.resources.filter(x => x.id !== r.id);
+      this.saveResources();
+      this.toast('Deleted', 'success');
+    },
+    accessLabel(access) { return { public:'Public', students:'Students', paid:'Paid', course:'Course' }[access] || access; },
+    previewResource(r) {
+      if (!r.fileData) { this.toast('No file data', 'error'); return; }
+      const win = window.open('', '_blank');
+      if (win) { win.document.write(`<iframe src="${r.fileData}" style="width:100%;height:100%;border:none;"></iframe>`); win.document.title = r.title; }
+    },
+    downloadResourceAsAdmin(r) {
+      if (!r.fileData) { this.toast('No file data', 'error'); return; }
+      const a = document.createElement('a'); a.href = r.fileData; a.download = r.fileName || r.title + '.pdf'; a.click();
+    },
+
+    // ============ SETTINGS ============
+    addPaymentNumber() { this.settings.paymentNumbers.push({ value: '', network: '' }); },
+    removePaymentNumber(i) {
+      if (this.settings.paymentNumbers.length <= 1) { this.toast('Need at least one', 'error'); return; }
+      this.settings.paymentNumbers.splice(i, 1);
+    },
+    updateAdminPassword() {
+      if (!this.newPassword) { this.toast('Enter new password', 'error'); return; }
+      if (this.newPassword.length < 6) { this.toast('Min 6 characters', 'error'); return; }
+      if (this.newPassword !== this.confirmPassword) { this.toast('Passwords do not match', 'error'); return; }
+      const newCreds = { username: this.adminUser.username || 'admin', passwordHash: simpleHash(this.newPassword) };
+      localStorage.setItem('iask-admin-creds', JSON.stringify(newCreds));
+      this.hasCustomCredentials = true;
+      this.newPassword = '';
+      this.confirmPassword = '';
+      this.toast('Password updated. Use it next time you sign in.', 'success');
+    },
+    clearAllData() {
+      if (!confirm('⚠️ Delete ALL data?')) return;
+      if (prompt('Type DELETE to confirm:') !== 'DELETE') { this.toast('Cancelled', 'warning'); return; }
+      ['iask-bookings','iask-services','iask-courses','iask-discounts','iask-resources','iask-admin-settings','iask-admin-creds','iask-admin-session'].forEach(k => localStorage.removeItem(k));
+      this.toast('Cleared. Reloading...', 'success');
+      setTimeout(() => location.reload(), 1000);
+    },
+
+    // ============ EXPORTS ============
+    exportBookings() {
+      const h = ['Ref','Date','Student','Email','Phone','Level','Type','Amount','TransID','Status'];
+      const rows = this.filteredBookings.map(b => [b.bookingRef, b.date, b.userName, b.userEmail, b.userPhone, b.level, b.type, b.total, b.transactionId, b.status]);
+      this.downloadCSV('iask-bookings.csv', [h, ...rows]);
+    },
+    exportStudents() {
+      const h = ['Name','Email','Phone','School','Bookings','Total Spent','Downloads'];
+      const rows = this.filteredStudents.map(s => [s.name, s.email, s.phone, s.school, s.bookingCount, s.totalSpent, s.downloadsCount || 0]);
+      this.downloadCSV('iask-students.csv', [h, ...rows]);
+    },
+    exportAllData() {
+      const data = { bookings:this.bookings, services:this.services, courses:this.courses, discounts:this.discounts, resources:this.resources.map(r => ({ ...r, fileData:'[omitted]' })), settings:this.settings, exportedAt:new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `iask-backup-${new Date().toISOString().split('T')[0]}.json`; a.click();
+      this.toast('Backup exported', 'success');
+    },
+    downloadCSV(filename, rows) {
+      const csv = rows.map(r => r.map(c => {
+        const s = String(c ?? '');
+        return s.includes(',') || s.includes('"') || s.includes('\n') ? `"${s.replace(/"/g,'""')}"` : s;
+      }).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+      this.toast('Exported', 'success');
+    },
+
+    // ============ CHARTS ============
+    initRevenueChart() {
+      this.$nextTick(() => {
+        const canvas = document.getElementById('revenueChart');
+        if (!canvas) return;
+        if (this.revenueChart) this.revenueChart.destroy();
+        const days = parseInt(this.chartRange);
+        const labels = [], data = [];
+        for (let i = days - 1; i >= 0; i--) {
+          const d = new Date(); d.setDate(d.getDate() - i);
+          const ds = d.toISOString().split('T')[0];
+          labels.push(d.toLocaleDateString('en', { month:'short', day:'numeric' }));
+          data.push(this.bookings.filter(b => ['confirmed','completed'].includes(b.status) && b.date === ds).reduce((s,b) => s + b.total, 0));
+        }
+        const isDark = this.theme === 'dark';
+        this.revenueChart = new Chart(canvas.getContext('2d'), {
+          type:'line',
+          data:{ labels, datasets:[{ data, borderColor:'#4F46E5', backgroundColor:'rgba(79,70,229,0.1)', fill:true, tension:0.4, borderWidth:2, pointRadius:3 }] },
+          options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'UGX '+c.parsed.y.toLocaleString()}}}, scales:{ y:{beginAtZero:true,grid:{color:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)'},ticks:{color:isDark?'#94A3B8':'#64748B',callback:v=>'UGX '+(v/1000)+'k'}}, x:{grid:{display:false},ticks:{color:isDark?'#94A3B8':'#64748B'}} } }
+        });
+      });
+    },
+    updateChart() { this.initRevenueChart(); },
+    initReportCharts() {
+      this.$nextTick(() => {
+        const days = parseInt(this.reportRange);
+        const cutoff = Date.now() - days * 86400000;
+        const pb = this.bookings.filter(b => new Date(b.createdAt).getTime() >= cutoff);
+        const isDark = this.theme === 'dark';
+        const tc = isDark ? '#94A3B8' : '#64748B';
+        const gc = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+        const revCanvas = document.getElementById('reportRevenueChart');
+        if (revCanvas) {
+          if (this.reportRevenueChart) this.reportRevenueChart.destroy();
+          const labels = [], data = [];
+          for (let i = days - 1; i >= 0; i--) {
+            const d = new Date(); d.setDate(d.getDate() - i);
+            const ds = d.toISOString().split('T')[0];
+            labels.push(d.toLocaleDateString('en', { month:'short', day:'numeric' }));
+            data.push(pb.filter(b => ['confirmed','completed'].includes(b.status) && b.date === ds).reduce((s,b) => s + b.total, 0));
+          }
+          this.reportRevenueChart = new Chart(revCanvas.getContext('2d'), { type:'bar', data:{ labels, datasets:[{ data, backgroundColor:'rgba(16,185,129,0.7)', borderRadius:4 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{beginAtZero:true,grid:{color:gc},ticks:{color:tc,callback:v=>'UGX '+(v/1000)+'k'}}, x:{grid:{display:false},ticks:{color:tc,maxTicksLimit:7}} } } });
+        }
+        const lvlCanvas = document.getElementById('reportLevelChart');
+        if (lvlCanvas) {
+          if (this.reportLevelChart) this.reportLevelChart.destroy();
+          this.reportLevelChart = new Chart(lvlCanvas.getContext('2d'), { type:'doughnut', data:{ labels:['UCE','UACE'], datasets:[{ data:[pb.filter(b=>b.level==='UCE').length, pb.filter(b=>b.level==='UACE').length], backgroundColor:['#06B6D4','#A855F7'], borderWidth:0 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{color:tc,padding:15}}}, cutout:'65%' } });
+        }
+      });
+    },
+    updateReportCharts() { this.initReportCharts(); },
+
+    // ============ UTILITIES ============
+    fmtPrice(p) { return (p || 0).toLocaleString(); },
+    fmtSize(bytes) {
+      if (!bytes) return '0 B';
+      const units = ['B','KB','MB','GB'];
+      let i = 0;
+      while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
+      return bytes.toFixed(i > 0 ? 1 : 0) + ' ' + units[i];
+    },
+    fmtDate(d) {
+      if (!d) return '';
+      try { const date = d.length === 10 ? new Date(d + 'T00:00:00') : new Date(d); return date.toLocaleDateString('en-UG', { year:'numeric', month:'short', day:'numeric' }); }
+      catch(e) { return d; }
+    },
+    fmtDateTime(d) {
+      if (!d) return '';
+      try { return new Date(d).toLocaleString('en-UG', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }); }
+      catch(e) { return d; }
+    },
+    timeAgo(dateStr) {
+      const diff = Date.now() - new Date(dateStr).getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return 'just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      if (days < 7) return `${days}d ago`;
+      return this.fmtDate(dateStr);
+    },
+    toast(msg, type = 'success') {
+      const id = Date.now() + Math.random();
+      this.toasts.push({ id, msg, type });
+      setTimeout(() => { this.toasts = this.toasts.filter(t => t.id !== id); }, 3500);
+    }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

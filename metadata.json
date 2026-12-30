@@ -1,0 +1,6 @@
+{
+  "name": "iAsk Admin — Consultation Platform",
+  "description": "Manage UCE & UACE ICT consultation bookings, Mobile Money payments, students, courses, discounts, PDF study resources, and analytics with Google Auth and Firebase storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
